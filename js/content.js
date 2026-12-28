@@ -12,29 +12,30 @@ window.SITE = {
   //   videos   tối đa 4: { src: 'media/ten.mp4', poster: 'media/ten.webp' } hoặc { drive: 'mã file Drive' }
   //            phim ngang trong dự án dọc thì thêm ratio: '16 / 9'
   //   images   { src: 'media/anh.webp', vi: 'mô tả', en: 'description' }
+  //   big      phần cuối của tên cần viết to, phần đứng trước tự thành dòng nhỏ
   //   role, when, about để trống thì trang tự ẩn dòng đó
   //   sample   hình thay thế khi không tải được phim: hall, cut, light, ember, water, dawn
   projects: [
     {
       id: 'official', sample: 'hall',
-      vi: { name: 'Dr.PONG Official', role: '', when: 'Năm 2026', about: '' },
-      en: { name: 'Dr.PONG Official', role: '', when: '2026', about: '' },
+      vi: { name: 'Dr.PONG Official', big: 'Official', role: '', when: 'Năm 2026', about: '' },
+      en: { name: 'Dr.PONG Official', big: 'Official', role: '', when: '2026', about: '' },
       preview: 'media/official-5s.mp4', poster: 'media/official.webp',
       videos: [{ src: 'media/official-1.mp4', poster: 'media/official.webp' }],
       images: [],
     },
     {
       id: 'vuong-binh', sample: 'cut',
-      vi: { name: 'Dr.PONG & Beautilab x Vương Bình', role: '', when: 'Năm 2026', about: '' },
-      en: { name: 'Dr.PONG & Beautilab x Vương Bình', role: '', when: '2026', about: '' },
+      vi: { name: 'Dr.PONG & Beautilab x Vương Bình', big: 'Vương Bình', role: '', when: 'Năm 2026', about: '' },
+      en: { name: 'Dr.PONG & Beautilab x Vương Bình', big: 'Vương Bình', role: '', when: '2026', about: '' },
       preview: 'media/vuong-binh-5s.mp4', poster: 'media/vuong-binh.webp',
       videos: [{ src: 'media/vuong-binh-1.mp4', poster: 'media/vuong-binh.webp' }],
       images: [],
     },
     {
       id: 'hiwon', sample: 'water',
-      vi: { name: 'Dr.PONG & Beautilab x HIWON', role: 'Dựng phim quảng bá, kỹ thuật trực tiếp, chụp hậu trường', when: 'Năm 2026', about: 'Buổi phát trực tiếp với chuyên gia trang điểm Hiwon.' },
-      en: { name: 'Dr.PONG & Beautilab x HIWON', role: 'Promo editing, live tech support, behind-the-scenes photos', when: '2026', about: 'A livestream session with makeup artist Hiwon.' },
+      vi: { name: 'Dr.PONG & Beautilab x HIWON', big: 'HIWON', role: 'Dựng phim quảng bá, kỹ thuật trực tiếp, chụp hậu trường', when: 'Năm 2026', about: 'Buổi phát trực tiếp với chuyên gia trang điểm Hiwon.' },
+      en: { name: 'Dr.PONG & Beautilab x HIWON', big: 'HIWON', role: 'Promo editing, live tech support, behind-the-scenes photos', when: '2026', about: 'A livestream session with makeup artist Hiwon.' },
       preview: 'media/hiwon-5s.mp4', poster: 'media/hiwon.webp',
       videos: [{ src: 'media/hiwon-1.mp4', poster: 'media/hiwon.webp' }],
       images: [],
@@ -79,7 +80,7 @@ window.SITE = {
     vi: {
       title: 'Previously in 2026. Lương Tiến Đạt', description: 'Những dự án Lương Tiến Đạt đã làm trong năm 2026.',
       langLabel: 'Ngôn ngữ', name: 'Lương Tiến Đạt', photoAlt: 'Lương Tiến Đạt cầm máy quay trước gương',
-      job1: 'Chuyên viên truyền thông tại Dr.PONG Việt Nam', job2: 'Người dựng phim theo hợp đồng tại Invita Head Spa',
+      job1: 'Chuyên viên truyền thông', at1: 'tại Dr.PONG Việt Nam', job2: 'Người dựng phim theo hợp đồng', at2: 'tại Invita Head Spa',
       made: 'Thực hiện cùng Claude', colors: 'Màu sắc được lấy cảm hứng từ 2001: A Space Odyssey',
       projects: 'Dự án', contact: 'Liên hệ', prev: 'Dự án trước', next: 'Dự án sau', close: 'Đóng',
       seek: 'Tua phim', play: 'Phát phim', pause: 'Tạm dừng', watch: 'Xem đoạn phim {n}', count: '{n} đoạn phim',
@@ -90,7 +91,7 @@ window.SITE = {
     en: {
       title: 'Previously in 2026. Dat Luong', description: 'The projects Dat Luong worked on in 2026.',
       langLabel: 'Language', name: 'Dat Luong', photoAlt: 'Dat Luong holding a camera in front of a mirror',
-      job1: 'Media Executive at Dr.PONG Vietnam', job2: 'Contract Video Editor at Invita Head Spa',
+      job1: 'Media Executive', at1: 'at Dr.PONG Vietnam', job2: 'Contract Video Editor', at2: 'at Invita Head Spa',
       made: 'Made with Claude', colors: 'Colors inspired by 2001: A Space Odyssey',
       projects: 'Projects', contact: 'Contact', prev: 'Previous project', next: 'Next project', close: 'Close',
       seek: 'Seek', play: 'Play video', pause: 'Pause video', watch: 'Watch video {n}', count: '{n} videos',

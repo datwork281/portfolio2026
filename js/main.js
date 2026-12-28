@@ -12,6 +12,10 @@ try { if (localStorage.getItem('lang') === 'en') lang = 'en'; } catch (e) {}
 const t = (key, v = {}) => text[lang][key].replace(/\{(\w)\}/g, (_, k) => v[k]);
 const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 
+function title(el, x) { // tên dự án: phần chung viết nhỏ, phần riêng viết to
+  const big = x.big && x.name.endsWith(x.big) ? x.big : x.name, lead = x.name.slice(0, -big.length).trim();
+  el.textContent = ''; if (lead) el.append(make('span', 'lead', lead), ' '); el.append(make('span', 'big', big));
+}
 function speak(next) {
   lang = next;
   try { localStorage.setItem('lang', lang); } catch (e) {}
@@ -22,7 +26,7 @@ function speak(next) {
   all('[data-label]').forEach((n) => n.setAttribute('aria-label', t(n.dataset.label)));
   all('[data-alt]').forEach((n) => { n.alt = t(n.dataset.alt); });
   all('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-  tiles.forEach((tile, i) => { setText(tile.name, projects[i][lang].name); setText(tile.count, countOf(projects[i])); });
+  tiles.forEach((tile, i) => { title(tile.name, projects[i][lang]); setText(tile.count, countOf(projects[i])); });
   drawJobs();
   if (open !== null) fillInfo();
 }
@@ -135,7 +139,7 @@ let vid = 0, player = null, rate = 1, busy = false;
 
 function fillInfo() {
   const p = projects[open], x = p[lang];
-  setText($('c-name'), x.name); setText($('c-role'), x.role); setText($('c-when'), x.when);
+  title($('c-name'), x); setText($('c-role'), x.role); setText($('c-when'), x.when);
   setText($('c-about'), x.about); ['role', 'when', 'about'].forEach((k) => { $(`c-${k}`).hidden = !x[k]; });
   all('.thumb', $('thumbs')).forEach((b, i) => b.setAttribute('aria-label', t('watch', { n: i + 1 })));
   $('toggle').setAttribute('aria-label', player && player.playing ? t('pause') : t('play'));
