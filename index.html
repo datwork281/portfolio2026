@@ -1,331 +1,117 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lương Tiến Đạt - Portfolio Playlist</title>
-    <style>
-        /* --- 1. BIẾN MÀU SẮC (THEME ÂM NHẠC TỐI) --- */
-        :root {
-            --bg-main: #121212;
-            --bg-elevated: #181818;
-            --bg-hover: #282828;
-            --text-main: #ffffff;
-            --text-sub: #b3b3b3;
-            --accent: #1ed760; /* Màu xanh Spotify, có thể đổi thành màu bạn thích */
-            --divider: #ffffff1a;
-        }
-
-        body {
-            margin: 0;
-            padding: 0 0 90px 0; /* Chừa khoảng trống dưới cùng cho thanh Now Playing */
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        /* --- 2. HEADER: ARTIST PROFILE --- */
-        .artist-header {
-            position: relative;
-            padding: 80px 40px 40px 40px;
-            background: linear-gradient(transparent, rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1604079628040-94301bb21b91?q=80&w=2000&auto=format&fit=crop') center/cover;
-            display: flex;
-            align-items: flex-end;
-            gap: 24px;
-        }
-
-        .artist-avatar {
-            width: 192px;
-            height: 192px;
-            border-radius: 50%;
-            box-shadow: 0 4px 60px rgba(0,0,0,0.5);
-            object-fit: cover;
-        }
-
-        .artist-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .verified {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            margin-bottom: 8px;
-        }
-        .verified-badge { color: #3d91f4; font-size: 18px; }
-
-        .artist-name {
-            font-size: 80px;
-            font-weight: 900;
-            margin: 0 0 10px 0;
-            letter-spacing: -2px;
-        }
-
-        .artist-bio {
-            color: var(--text-main);
-            font-size: 16px;
-            font-weight: 500;
-        }
-
-        /* Nút Play to đùng (Xem Showreel) */
-        .action-bar {
-            padding: 24px 40px;
-            display: flex;
-            align-items: center;
-            background-image: linear-gradient(rgba(0,0,0,0.2) 0%, var(--bg-main) 100%);
-        }
-
-        .btn-play-main {
-            width: 56px;
-            height: 56px;
-            background-color: var(--accent);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            border: none;
-            transition: transform 0.1s, background-color 0.2s;
-        }
-        .btn-play-main:hover { transform: scale(1.05); background-color: #1fdf64; }
-        .btn-play-main svg { width: 24px; height: 24px; fill: black; margin-left: 4px; }
-
-        /* --- 3. TRACKLIST (DANH SÁCH DỰ ÁN) --- */
-        .tracklist {
-            padding: 0 40px;
-            max-width: 1200px;
-        }
-
-        .track-header {
-            display: grid;
-            grid-template-columns: 50px minmax(200px, 1fr) 200px 100px;
-            padding: 10px 16px;
-            color: var(--text-sub);
-            font-size: 13px;
-            text-transform: uppercase;
-            border-bottom: 1px solid var(--divider);
-            margin-bottom: 16px;
-        }
-
-        .track {
-            display: grid;
-            grid-template-columns: 50px minmax(200px, 1fr) 200px 100px;
-            align-items: center;
-            padding: 10px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .track:hover { background-color: var(--bg-hover); }
-        .track:hover .track-num { display: none; }
-        .track:hover .track-play { display: block; }
-
-        .track-num-col { color: var(--text-sub); font-size: 16px; text-align: center; }
-        .track-play { display: none; color: var(--text-main); font-size: 18px; }
-
-        .track-title-col { display: flex; align-items: center; gap: 16px; }
-        .track-thumb { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; background-color: #333; }
-        
-        .track-title { font-size: 16px; font-weight: 500; margin: 0 0 4px 0; color: var(--text-main); }
-        .track-brand { font-size: 14px; color: var(--text-sub); margin: 0; }
-
-        .track-role { color: var(--text-sub); font-size: 14px; }
-        .track-duration { color: var(--text-sub); font-size: 14px; text-align: right; }
-
-        /* --- 4. THANH NOW PLAYING (DƯỚI CÙNG) --- */
-        .now-playing {
-            position: fixed;
-            bottom: 0; left: 0; width: 100%; height: 90px;
-            background-color: var(--bg-elevated);
-            border-top: 1px solid var(--divider);
-            display: flex;
-            align-items: center;
-            padding: 0 20px;
-            box-sizing: border-box;
-            z-index: 1000;
-        }
-
-        .np-info { display: flex; align-items: center; gap: 15px; width: 30%; }
-        .np-thumb { width: 56px; height: 56px; border-radius: 4px; object-fit: cover; }
-        .np-text h4 { margin: 0 0 4px 0; font-size: 14px; }
-        .np-text p { margin: 0; font-size: 12px; color: var(--text-sub); }
-
-        .np-controls { flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-        .np-play-btn { background: white; color: black; border: none; border-radius: 50%; width: 32px; height: 32px; font-weight: bold; cursor: pointer; }
-        .np-progress { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 400px; font-size: 12px; color: var(--text-sub); }
-        .progress-bar { flex-grow: 1; height: 4px; background: #4d4d4d; border-radius: 2px; }
-        .progress-fill { width: 30%; height: 100%; background: var(--text-main); border-radius: 2px; }
-
-        /* --- 5. POPUP XEM VIDEO --- */
-        .modal {
-            display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.9); backdrop-filter: blur(10px);
-            justify-content: center; align-items: center;
-        }
-        .modal-content { width: 80%; max-width: 900px; background: #000; aspect-ratio: 16/9; position: relative; }
-        .close-modal { position: absolute; top: -40px; right: 0; color: white; font-size: 30px; cursor: pointer; }
-        iframe { width: 100%; height: 100%; border: none; }
-
-        /* Mobile Responsive */
-        @media (max-width: 768px) {
-            .artist-header { flex-direction: column; align-items: center; text-align: center; padding: 40px 20px 20px 20px; }
-            .artist-name { font-size: 40px; }
-            .track-header, .track { grid-template-columns: 40px 1fr; } /* Ẩn cột Role và Duration trên điện thoại */
-            .track-header span:nth-child(3), .track-header span:nth-child(4), 
-            .track-role, .track-duration { display: none; }
-            .np-info { width: 60%; }
-            .np-progress { display: none; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Previously in 2026. Lương Tiến Đạt</title>
+<meta name="description" content="Những dự án Lương Tiến Đạt đã làm trong năm 2026.">
+<meta name="theme-color" content="#F8F5F4">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://datwork281.github.io/portfolio/">
+<meta property="og:title" content="Previously in 2026. Lương Tiến Đạt">
+<meta property="og:description" content="Những dự án Lương Tiến Đạt đã làm trong năm 2026.">
+<meta property="og:image" content="https://datwork281.github.io/portfolio/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://datwork281.github.io/portfolio/">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/saira-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/portrait.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/room.js" defer></script>
+<script src="js/samples.js" defer></script>
+<script src="js/years.js" defer></script>
+<script src="js/content.js" defer></script>
+<script src="js/main.js" defer></script>
 </head>
 <body>
+<div id="page">
+  <div class="room" id="room">
+    <div class="lang" role="group" data-label="langLabel" aria-label="Ngôn ngữ">
+      <button type="button" lang="vi" data-lang="vi" aria-pressed="true">Tiếng Việt</button>
+      <button type="button" lang="en" data-lang="en" aria-pressed="false">English</button>
+    </div>
 
-    <!-- PHẦN 1: ARTIST HEADER -->
-    <header class="artist-header">
-        <img src="https://images.unsplash.com/photo-1535295972055-1c762f4483e5?q=80&w=500&auto=format&fit=crop" class="artist-avatar" alt="Avatar">
-        <div class="artist-info">
-            <div class="verified">
-                <span class="verified-badge">✔</span> Verified Professional
-            </div>
-            <h1 class="artist-name">Lương Tiến Đạt</h1>
-            <div class="artist-bio">Video Editor • Media Executive • 1,000,000+ Render Hours</div>
-        </div>
+    <header class="top" id="top">
+      <div class="photo">
+        <img id="portrait" src="img/portrait.webp" width="1280" height="895" alt="Lương Tiến Đạt cầm máy quay trước gương" data-alt="photoAlt" fetchpriority="high">
+        <div class="grain" id="photo-grain" aria-hidden="true"></div>
+      </div>
+      <div class="say">
+        <h1 lang="en" aria-label="Previously in 2026"><span aria-hidden="true">Previously in</span><canvas id="year" aria-hidden="true"></canvas></h1>
+        <p class="made" data-t="made">Thực hiện cùng Claude</p>
+        <p class="colors" data-t="colors">Màu sắc được lấy cảm hứng từ 2001: A Space Odyssey</p>
+      </div>
+      <div class="who">
+        <p class="name" data-t="name">Lương Tiến Đạt</p>
+        <p class="jobs-now"><span data-t="job1">Chuyên viên truyền thông tại Dr.PONG Việt Nam</span><br><span data-t="job2">Người dựng phim theo hợp đồng tại Invita Head Spa</span></p>
+      </div>
     </header>
 
-    <!-- Nút Play Showreel -->
-    <div class="action-bar">
-        <button class="btn-play-main" title="Play Showreel" onclick="playVideo('Showreel 2025', 'Video Editor', 'https://www.youtube.com/embed/dQw4w9WgXcQ')">
-            <!-- Icon Play -->
-            <svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
-        </button>
+    <main class="wall" id="wall" data-label="projects" aria-label="Dự án">
+      <noscript><p>Trang này cần JavaScript để chiếu phim. Bạn có thể liên hệ qua LinkedIn bên dưới.</p></noscript>
+      <address class="contact">
+        <span data-t="contact">Liên hệ</span>
+        <a href="https://www.linkedin.com/in/dat-luong-13501038b" id="linkedin">LinkedIn</a>
+        <a id="email" hidden></a>
+      </address>
+    </main>
+    <div class="floor" aria-hidden="true"></div>
+  </div>
+
+  <footer class="space" id="space">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <section class="work">
+      <h2 data-t="work">Kinh nghiệm làm việc</h2>
+      <div class="line">
+        <div class="years" id="years" aria-hidden="true"></div>
+        <ol class="jobs" id="jobs"></ol>
+      </div>
+      <p class="soft" data-t="school">Học tại Học viện Công nghệ Bưu chính Viễn thông</p>
+    </section>
+    <p class="thanks soft" data-t="thanks">Cảm ơn bạn đã xem.</p>
+    <div class="dawn" id="dawn" aria-hidden="true">
+      <div class="sun" id="sun"></div>
+      <div class="planet" id="planet"><img src="img/planet.webp" width="2400" height="1000" alt="" loading="lazy" decoding="async"><div class="flare"></div></div>
     </div>
+    <section class="side">
+      <img src="img/orangebar.webp" width="960" height="300" alt="Orangebar, thanh tác vụ cho Windows 11" data-alt="barAlt" loading="lazy" decoding="async">
+      <h2>Orangebar</h2>
+      <p class="soft" data-t="bar">Lúc không dựng phim, tôi làm một thanh tác vụ mới cho Windows 11.</p>
+      <p><a href="https://github.com/datwork281/orangebar" data-t="github">Xem trên GitHub</a></p>
+    </section>
+  </footer>
+</div>
 
-    <!-- PHẦN 2: TRACKLIST (DANH SÁCH DỰ ÁN) -->
-    <div class="tracklist">
-        <h2>Popular Tracks</h2>
-        
-        <div class="track-header">
-            <span style="text-align: center;">#</span>
-            <span>Title</span>
-            <span>Role</span>
-            <span style="text-align: right;">Year</span>
-        </div>
-
-        <!-- TRACK 1 -->
-        <!-- Để thay video, đổi link youtube trong thẻ onclick bên dưới. Lưu ý: link phải có chữ /embed/ -->
-        <div class="track" onclick="playVideo('Dr.PONG x Coolmate', 'Commercial Campaign', 'https://www.youtube.com/embed/dQw4w9WgXcQ')">
-            <div class="track-num-col">
-                <span class="track-num">1</span>
-                <span class="track-play">▶</span>
-            </div>
-            <div class="track-title-col">
-                <!-- Đổi ảnh thumbnail của dự án vào src -->
-                <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?q=80&w=100&auto=format&fit=crop" class="track-thumb">
-                <div>
-                    <h3 class="track-title">Dr.PONG x Coolmate</h3>
-                    <p class="track-brand">Commercial Campaign</p>
-                </div>
-            </div>
-            <div class="track-role">Offline Edit, Color Grading</div>
-            <div class="track-duration">2026</div>
-        </div>
-
-        <!-- TRACK 2 -->
-        <div class="track" onclick="playVideo('Cinematic Street Photography', 'Personal Project', 'https://www.youtube.com/embed/dQw4w9WgXcQ')">
-            <div class="track-num-col">
-                <span class="track-num">2</span>
-                <span class="track-play">▶</span>
-            </div>
-            <div class="track-title-col">
-                <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=100&auto=format&fit=crop" class="track-thumb">
-                <div>
-                    <h3 class="track-title">Cinematic Street Photography</h3>
-                    <p class="track-brand">Personal Project</p>
-                </div>
-            </div>
-            <div class="track-role">Directing, Grading</div>
-            <div class="track-duration">2026</div>
-        </div>
-
-        <!-- TRACK 3 -->
-        <div class="track" onclick="playVideo('ComfyUI & Stable Diffusion', 'AI Workflow Test', 'https://www.youtube.com/embed/dQw4w9WgXcQ')">
-            <div class="track-num-col">
-                <span class="track-num">3</span>
-                <span class="track-play">▶</span>
-            </div>
-            <div class="track-title-col">
-                <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=100&auto=format&fit=crop" class="track-thumb">
-                <div>
-                    <h3 class="track-title">ComfyUI & Stable Diffusion</h3>
-                    <p class="track-brand">AI Workflow Test</p>
-                </div>
-            </div>
-            <div class="track-role">Generative AI, Compositing</div>
-            <div class="track-duration">2026</div>
-        </div>
+<div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-labelledby="c-name" hidden>
+  <div class="bar bar-top"></div><div class="bar bar-bottom"></div>
+  <canvas class="lamps fade" id="lamps" aria-hidden="true"></canvas>
+  <div class="cinema-in">
+    <div class="controls fade">
+      <button type="button" id="prev" data-t="prev">Dự án trước</button>
+      <button type="button" id="next" data-t="next">Dự án sau</button>
+      <button type="button" id="close" data-t="close">Đóng</button>
     </div>
-
-    <!-- PHẦN 3: THANH NOW PLAYING -->
-    <div class="now-playing">
-        <div class="np-info">
-            <img src="https://images.unsplash.com/photo-1535295972055-1c762f4483e5?q=80&w=100&auto=format&fit=crop" class="np-thumb" id="np-thumb">
-            <div class="np-text">
-                <h4 id="np-title">Showreel 2025</h4>
-                <p id="np-desc">Video Editor</p>
-            </div>
-        </div>
-        <div class="np-controls">
-            <button class="np-play-btn" onclick="openModal()">▶</button>
-            <div class="np-progress">
-                <span>0:00</span>
-                <div class="progress-bar"><div class="progress-fill"></div></div>
-                <span>Ví dụ</span>
-            </div>
-        </div>
+    <div class="show" id="show">
+      <div class="stage" id="stage">
+        <canvas class="glow" id="stage-glow" width="24" height="24" aria-hidden="true"></canvas>
+        <div class="screen" id="screen"></div>
+        <button type="button" class="toggle" id="toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l16 10L5 22z"/></svg></button>
+        <span class="cue" id="stage-cue" aria-hidden="true"></span>
+        <span class="cut" id="cut" aria-hidden="true"></span>
+        <div class="seek" id="seekbar"><span class="rail"><span id="progress"></span></span><input type="range" id="seek" min="0" max="1000" step="1" value="0" data-label="seek" aria-label="Tua phim"></div>
+        <span class="time fade" id="time"></span>
+      </div>
+      <div class="info fade">
+        <h2 id="c-name"></h2>
+        <p class="soft"><span id="c-role"></span><br><span id="c-when"></span></p>
+        <p id="c-about"></p>
+      </div>
+      <div class="thumbs fade" id="thumbs"></div>
     </div>
-
-    <!-- PHẦN 4: POPUP VIDEO PLAYER -->
-    <div id="videoModal" class="modal" onclick="closeOutside(event)">
-        <div class="modal-content">
-            <span class="close-modal" onclick="closeModal()">×</span>
-            <iframe id="videoPlayer" src="" allow="autoplay; fullscreen"></iframe>
-        </div>
-    </div>
-
-    <!-- JAVASCRIPT: Điều khiển logic bật video và cập nhật thanh Now Playing -->
-    <script>
-        function playVideo(title, desc, videoUrl) {
-            // Cập nhật thông tin dưới thanh Now Playing
-            document.getElementById('np-title').innerText = title;
-            document.getElementById('np-desc').innerText = desc;
-            
-            // Cập nhật link video vào iframe và bật tự động chạy (?autoplay=1)
-            let embedUrl = videoUrl + "?autoplay=1";
-            document.getElementById('videoPlayer').src = embedUrl;
-            
-            // Mở Popup
-            openModal();
-        }
-
-        function openModal() {
-            document.getElementById('videoModal').style.display = 'flex';
-        }
-
-        function closeModal() {
-            document.getElementById('videoModal').style.display = 'none';
-            // Tắt video khi đóng popup
-            document.getElementById('videoPlayer').src = "";
-        }
-
-        function closeOutside(event) {
-            if (event.target.id === 'videoModal') {
-                closeModal();
-            }
-        }
-    </script>
-
+    <div class="shots fade" id="shots"></div>
+  </div>
+</div>
+<div class="grain page-grain" id="grain" aria-hidden="true"></div>
 </body>
 </html>
