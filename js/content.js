@@ -8,45 +8,60 @@ window.SITE = {
 
   // Thứ tự ở đây là thứ tự trên tường. Dự án có wide: true nằm riêng một hàng ngang.
   //   preview  đoạn 5 giây không tiếng, chạy trên tường
+  //   poster   ảnh hiện khi phim chưa chạy
   //   videos   tối đa 4: { src: 'media/ten.mp4', poster: 'media/ten.webp' } hoặc { drive: 'mã file Drive' }
+  //            phim ngang trong dự án dọc thì thêm ratio: '16 / 9'
   //   images   { src: 'media/anh.webp', vi: 'mô tả', en: 'description' }
-  //   sample   hình mẫu, dùng khi chưa có phim thật: hall, cut, light, ember, water, dawn
+  //   role, when, about để trống thì trang tự ẩn dòng đó
+  //   sample   hình thay thế khi không tải được phim: hall, cut, light, ember, water, dawn
   projects: [
     {
-      id: 'drpong-coolmate', sample: 'hall', sampleCount: 4,
-      vi: { name: 'Dr.PONG x Coolmate', role: 'Dựng phim, chỉnh màu', when: 'Năm 2026', about: '' },
-      en: { name: 'Dr.PONG x Coolmate', role: 'Offline edit, color grading', when: '2026', about: '' },
-      preview: '', videos: [], images: [],
+      id: 'official', sample: 'hall',
+      vi: { name: 'Dr.PONG Official', role: '', when: 'Năm 2026', about: '' },
+      en: { name: 'Dr.PONG Official', role: '', when: '2026', about: '' },
+      preview: 'media/official-5s.mp4', poster: 'media/official.webp',
+      videos: [{ src: 'media/official-1.mp4', poster: 'media/official.webp' }],
+      images: [],
     },
     {
-      id: 'du-an-2', sample: 'cut', sampleCount: 3,
-      vi: { name: '[Tên dự án 2]', role: '[Vai trò của bạn]', when: '[Thời gian làm]', about: '[Một hai câu về dự án.]' },
-      en: { name: '[Project 2]', role: '[Your role]', when: '[Dates]', about: '[One or two sentences about the project.]' },
-      preview: '', videos: [], images: [],
+      id: 'vuong-binh', sample: 'cut',
+      vi: { name: 'Dr.PONG & Beautilab x Vương Bình', role: '', when: 'Năm 2026', about: '' },
+      en: { name: 'Dr.PONG & Beautilab x Vương Bình', role: '', when: '2026', about: '' },
+      preview: 'media/vuong-binh-5s.mp4', poster: 'media/vuong-binh.webp',
+      videos: [{ src: 'media/vuong-binh-1.mp4', poster: 'media/vuong-binh.webp' }],
+      images: [],
     },
     {
-      id: 'du-an-3', sample: 'light', sampleCount: 4,
-      vi: { name: '[Tên dự án 3]', role: '[Vai trò của bạn]', when: '[Thời gian làm]', about: '[Một hai câu về dự án.]' },
-      en: { name: '[Project 3]', role: '[Your role]', when: '[Dates]', about: '[One or two sentences about the project.]' },
-      preview: '', videos: [], images: [],
+      id: 'hiwon', sample: 'water',
+      vi: { name: 'Dr.PONG & Beautilab x HIWON', role: 'Dựng phim quảng bá, kỹ thuật trực tiếp, chụp hậu trường', when: 'Năm 2026', about: 'Buổi phát trực tiếp với chuyên gia trang điểm Hiwon.' },
+      en: { name: 'Dr.PONG & Beautilab x HIWON', role: 'Promo editing, live tech support, behind-the-scenes photos', when: '2026', about: 'A livestream session with makeup artist Hiwon.' },
+      preview: 'media/hiwon-5s.mp4', poster: 'media/hiwon.webp',
+      videos: [{ src: 'media/hiwon-1.mp4', poster: 'media/hiwon.webp' }],
+      images: [],
     },
     {
-      id: 'du-an-4', sample: 'ember', sampleCount: 2,
-      vi: { name: '[Tên dự án 4]', role: '[Vai trò của bạn]', when: '[Thời gian làm]', about: '[Một hai câu về dự án.]' },
-      en: { name: '[Project 4]', role: '[Your role]', when: '[Dates]', about: '[One or two sentences about the project.]' },
-      preview: '', videos: [], images: [],
+      id: 'pop-up-store', sample: 'light',
+      vi: { name: 'Pop-up Store', role: '', when: 'Năm 2026', about: 'Cửa hàng Dr.PONG tại Vincom Đồng Khởi.' },
+      en: { name: 'Pop-up Store', role: '', when: '2026', about: 'The Dr.PONG store at Vincom Dong Khoi.' },
+      preview: 'media/pop-up-store-5s.mp4', poster: 'media/pop-up-store.webp',
+      videos: [{ src: 'media/pop-up-store-1.mp4', poster: 'media/pop-up-store.webp' }],
+      images: [],
     },
     {
-      id: 'hiwon', sample: 'water', sampleCount: 4,
-      vi: { name: 'Phát trực tiếp cùng Hiwon', role: 'Dựng phim quảng bá, kỹ thuật trực tiếp, chụp hậu trường', when: 'Năm 2026', about: 'Buổi phát trực tiếp với chuyên gia trang điểm Hiwon.' },
-      en: { name: 'Livestream with Hiwon', role: 'Promo editing, live tech support, behind-the-scenes photos', when: '2026', about: 'A livestream session with makeup artist Hiwon.' },
-      preview: '', videos: [], images: [],
+      id: 'invita', sample: 'ember',
+      vi: { name: 'Invita Head Spa', role: '', when: 'Năm 2026', about: '' },
+      en: { name: 'Invita Head Spa', role: '', when: '2026', about: '' },
+      preview: 'media/invita-5s.mp4', poster: 'media/invita.webp',
+      videos: [{ src: 'media/invita-1.mp4', poster: 'media/invita.webp' }],
+      images: [],
     },
     {
-      id: 'billboard', wide: true, ratio: '32 / 9', sample: 'dawn', sampleCount: 3,
-      vi: { name: 'Biển quảng cáo Dr.PONG', role: 'Đồ họa chuyển động, kỹ xảo', when: 'Mỗi tháng một chủ đề', about: 'Chuỗi phim cho màn hình quảng cáo dọc phố đi bộ Nguyễn Huệ, Thành phố Hồ Chí Minh.' },
-      en: { name: 'Dr.PONG billboards', role: 'Motion graphics, VFX', when: 'A new theme every month', about: 'A series of billboard videos along Nguyen Hue Walking Street, Ho Chi Minh City.' },
-      preview: '', videos: [], images: [],
+      id: 'billboard', wide: true, ratio: '2818 / 1080', sample: 'dawn',
+      vi: { name: 'Billboard', role: 'Đồ họa chuyển động, kỹ xảo', when: 'Mỗi tháng một chủ đề', about: 'Chuỗi phim cho màn hình quảng cáo dọc phố đi bộ Nguyễn Huệ, Thành phố Hồ Chí Minh.' },
+      en: { name: 'Billboard', role: 'Motion graphics, VFX', when: 'A new theme every month', about: 'A series of billboard videos along Nguyen Hue Walking Street, Ho Chi Minh City.' },
+      preview: 'media/billboard-5s.mp4', poster: 'media/billboard.webp',
+      videos: [{ src: 'media/billboard-1.mp4', poster: 'media/billboard.webp' }],
+      images: [],
     },
   ],
 
@@ -67,7 +82,7 @@ window.SITE = {
       job1: 'Chuyên viên truyền thông tại Dr.PONG Việt Nam', job2: 'Người dựng phim theo hợp đồng tại Invita Head Spa',
       made: 'Thực hiện cùng Claude', colors: 'Màu sắc được lấy cảm hứng từ 2001: A Space Odyssey',
       projects: 'Dự án', contact: 'Liên hệ', prev: 'Dự án trước', next: 'Dự án sau', close: 'Đóng',
-      seek: 'Tua phim', play: 'Phát phim', pause: 'Tạm dừng', watch: 'Xem đoạn phim {n}', count: '{n} đoạn phim', count1: '1 đoạn phim',
+      seek: 'Tua phim', play: 'Phát phim', pause: 'Tạm dừng', watch: 'Xem đoạn phim {n}', count: '{n} đoạn phim',
       sample: 'Ảnh tượng trưng', failed: 'Không tải được phim này.', drive: 'Mở trên Google Drive',
       work: 'Kinh nghiệm làm việc', now: '{a} đến nay', span: '{a} đến {b}', school: 'Học tại Học viện Công nghệ Bưu chính Viễn thông', thanks: 'Cảm ơn bạn đã xem.',
       bar: 'Lúc không dựng phim, tôi làm một thanh tác vụ mới cho Windows 11.', barAlt: 'Orangebar, thanh tác vụ cho Windows 11', github: 'Xem trên GitHub',
@@ -78,7 +93,7 @@ window.SITE = {
       job1: 'Media Executive at Dr.PONG Vietnam', job2: 'Contract Video Editor at Invita Head Spa',
       made: 'Made with Claude', colors: 'Colors inspired by 2001: A Space Odyssey',
       projects: 'Projects', contact: 'Contact', prev: 'Previous project', next: 'Next project', close: 'Close',
-      seek: 'Seek', play: 'Play video', pause: 'Pause video', watch: 'Watch video {n}', count: '{n} videos', count1: '1 video',
+      seek: 'Seek', play: 'Play video', pause: 'Pause video', watch: 'Watch video {n}', count: '{n} videos',
       sample: 'Sample image', failed: 'This video could not be loaded.', drive: 'Open in Google Drive',
       work: 'Work experience', now: '{a} to present', span: '{a} to {b}', school: 'Studied at the Posts and Telecommunications Institute of Technology', thanks: 'Thanks for watching.',
       bar: 'When I am not editing, I build a new taskbar for Windows 11.', barAlt: 'Orangebar, a taskbar for Windows 11', github: 'View on GitHub',

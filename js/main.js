@@ -4,7 +4,7 @@ const { rnd, ease, TAU } = ROOM, { projects, text, jobs, timeline, contact } = S
 const $ = (id) => document.getElementById(id), all = (s, el = document) => [...el.querySelectorAll(s)];
 const make = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(hover: none)').matches;
-const FPS = 25, MAX = 4;
+const FPS = 25, MAX = 4, TURN = 5000; // mỗi ô trên tường chạy 5 giây
 
 /* ---------- Ngôn ngữ ---------- */
 let lang = 'vi';
@@ -77,8 +77,9 @@ function videoPlayer(src, poster, { muted = false, onFail } = {}) {
   };
 }
 const listOf = (p) => p.videos.length ? p.videos.slice(0, MAX) : Array.from({ length: p.sampleCount || 1 }, (_, i) => ({ sample: i }));
-const countOf = (p) => { const n = listOf(p).length; return n === 1 ? t('count1') : t('count', { n }); };
+const countOf = (p) => { const n = listOf(p).length; return n === 1 ? '' : t('count', { n }); }; // một phim thì khỏi ghi
 const ratioOf = (p) => p.ratio || (p.wide ? '16 / 9' : '9 / 16');
+const num = (r) => { const [a, b] = r.split('/').map(Number); return a / (b || 1); };
 
 /* ---------- Tường video ---------- */
 const START = [0.4, 1.2, 2, 1, 1.6, 1.9], wall = $('wall'), tiles = [];
@@ -106,25 +107,26 @@ function setActive(i) {
   if (i === active && tiles[i].el.classList.contains('on')) return;
   tiles[active].el.classList.remove('on'); tiles[active].player.pause(); tiles[active].cue.classList.remove('on');
   active = i; turn = performance.now(); tiles[i].el.classList.add('on');
+  const after = tiles[(i + 1) % tiles.length].player; if (after.kind === 'video' && !calm.matches && near(wall)) after.el.preload = 'auto'; // tải trước ô kế tiếp
 }
 function centred() { // điện thoại: hàng nào gần giữa màn hình thì hàng đó chạy
   const far = tiles.map((x) => { const r = x.pic.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); });
   const min = Math.min(...far), row = tiles.map((_, i) => i).filter((i) => far[i] < min + 8), at = row.indexOf(active), now = performance.now();
   if (at < 0) { rowTurn = now; return row[0]; }
-  if (now - rowTurn < 2600) return active;
+  if (now - rowTurn < TURN) return active;
   rowTurn = now; return row[(at + 1) % row.length];
 }
 const spill = (glow, src) => { try { const c = glow.getContext('2d'); c.drawImage(src, 0, 0, 24, 24); return c; } catch (e) { return null; } };
 function runWall(now, dt, still) {
   if (!near(wall)) { if (tiles[active].player.playing) tiles[active].player.pause(); return; }
-  if (!still && !hovering && now - (touch ? rowCheck : turn) > (touch ? 250 : 2600)) { rowCheck = now; setActive(touch ? centred() : (active + 1) % tiles.length); }
+  if (!still && !hovering && now - (touch ? rowCheck : turn) > (touch ? 250 : TURN)) { rowCheck = now; setActive(touch ? centred() : (active + 1) % tiles.length); }
   tiles.forEach((x, i) => {
     const run = i === active && !still;
     if (run && !x.player.playing) x.player.play();
     x.player.tick(dt);
     if (run && ticks % 6 === 0) { const c = spill(x.glow, x.player.el); if (c) { c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(0, 0, 24, 24); } }
   });
-  tiles[active].cue.classList.toggle('on', !still && !touch && !hovering && now - turn > 2050 && now - turn < 2200);
+  tiles[active].cue.classList.toggle('on', !still && !touch && !hovering && now - turn > TURN - 550 && now - turn < TURN - 400);
 }
 
 /* ---------- Phòng chiếu ---------- */
@@ -134,7 +136,7 @@ let vid = 0, player = null, rate = 1, busy = false;
 function fillInfo() {
   const p = projects[open], x = p[lang];
   setText($('c-name'), x.name); setText($('c-role'), x.role); setText($('c-when'), x.when);
-  setText($('c-about'), x.about); $('c-about').hidden = !x.about;
+  setText($('c-about'), x.about); ['role', 'when', 'about'].forEach((k) => { $(`c-${k}`).hidden = !x[k]; });
   all('.thumb', $('thumbs')).forEach((b, i) => b.setAttribute('aria-label', t('watch', { n: i + 1 })));
   $('toggle').setAttribute('aria-label', player && player.playing ? t('pause') : t('play'));
 }
@@ -144,14 +146,19 @@ function setPlaying(on) {
   stage.classList.toggle('still', !on);
   $('toggle').setAttribute('aria-label', on ? t('pause') : t('play'));
 }
-function load(i) {
+function shape(r) { // màn chiếu đổi dáng theo từng phim, dọc hay ngang đều vừa
+  $('show').classList.toggle('w', num(r) > 1); stage.style.aspectRatio = r; stage.style.setProperty('--r', num(r));
+}
+function load(i, from) {
   const p = projects[open], v = listOf(p)[i], screen = $('screen');
+  shape(v.ratio || ratioOf(p));
   vid = i; if (player) player.stop(); player = null; screen.textContent = ''; stage.classList.remove('drive', 'still');
   if (v.drive) {
     const f = make('iframe'); f.src = `https://drive.google.com/file/d/${encodeURIComponent(v.drive)}/preview`; f.allow = 'autoplay; fullscreen'; f.title = p[lang].name;
     screen.append(f); stage.classList.add('drive');
   } else {
     player = v.src ? videoPlayer(v.src, v.poster, { onFail() { screen.textContent = ''; screen.append(make('p', '', t('failed'))); } }) : samplePlayer(p.sample || 'hall', v.sample);
+    if (from) { from.className = 'from'; screen.append(from); player.el.removeAttribute('poster'); } // giữ khung hình đang thấy tới khi phim lên
     screen.append(player.el); setPlaying(true);
   }
   all('.thumb', $('thumbs')).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
@@ -164,18 +171,22 @@ function still(v, p, at) { // khung hình đứng yên cho ô nhỏ
   const c = make('canvas'); stills.push([c, p.sample || 'hall', v.sample, at]); return c;
 }
 let stills = [];
-function fill(i) {
+function frameOf(tile) {
+  const f = tile.player.el; if (tile.player.kind !== 'video' || f.readyState < 2) return null;
+  const c = make('canvas'); c.width = f.videoWidth; c.height = f.videoHeight; c.getContext('2d').drawImage(f, 0, 0); return c;
+}
+function fill(i, from) {
   open = i; stills = [];
   const p = projects[i], list = listOf(p), thumbs = $('thumbs'), shots = $('shots');
-  $('show').classList.toggle('w', !!p.wide); stage.style.aspectRatio = ratioOf(p); thumbs.style.setProperty('--ratio', ratioOf(p));
+  thumbs.className = p.wide ? 'thumbs' : 'thumbs mix';
   thumbs.textContent = ''; shots.textContent = '';
   if (list.length > 1) list.forEach((v, k) => {
-    const b = make('button', 'thumb'); b.type = 'button'; b.append(still(v, p, 1.3));
+    const b = make('button', 'thumb'); b.type = 'button'; b.style.setProperty('--ratio', v.ratio || ratioOf(p)); b.append(still(v, p, 1.3));
     b.addEventListener('click', () => { load(k); fillInfo(); cut(); }); thumbs.append(b);
   });
   if (p.images.length) p.images.forEach((m) => { const g = make('img'); g.src = m.src; g.alt = m[lang] || ''; g.loading = 'lazy'; shots.append(g); });
   else if (!p.videos.length) [0.7, 2.1, 3.2, 4.4].forEach((at, k) => { const c = still({ sample: k % list.length }, p, at); c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('sample')); shots.append(c); });
-  load(0); fillInfo();
+  load(0, from); fillInfo();
   requestAnimationFrame(() => stills.forEach((s) => { sizes.delete(s[0]); drawSample(...s); }));
 }
 function cut() { if (!calm.matches) $('cut').animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 110 }); }
@@ -193,7 +204,7 @@ function show(i, { push = true } = {}) {
   if (busy || open !== null) return;
   setActive(i); tiles[i].player.pause(); hovering = false;
   cinema.hidden = false; document.body.classList.add('busy'); page.inert = true;
-  fill(i); lamps(); $('close').focus({ preventScroll: true });
+  fill(i, frameOf(tiles[i])); lamps(); $('close').focus({ preventScroll: true });
   if (push) history.pushState({ project: true }, '', `#${projects[i].id}`);
   move(false);
 }
