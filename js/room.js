@@ -22,7 +22,7 @@ const NOISE = (() => {
 const tex = (x, y) => NOISE[((Math.floor(y) & 255) << 8) | (Math.floor(x) & 255)];
 const cellRnd = (a, b, c) => rnd(a * 12.9 + b * 78.2 + c * 37.7);
 function roomShape(w, h, dark) {
-  const phone = w <= 760, side = dark ? (phone ? 8 : w * 0.045) : phone ? 14 : w * 0.07, cut = dark ? 0.5 : phone ? 30 : 70;
+  const phone = w <= 760, side = dark ? (phone ? 8 : w * 0.045) : phone ? 10 : w * 0.055, cut = dark ? 0.5 : phone ? 30 : 70;
   const top = dark ? -60 : phone ? 56 : 64, low = dark ? h + 60 : h - 350, vx = w / 2, vy = dark ? h / 2 : phone ? 330 : 420, L = side, R = w - side;
   const P = [[L, low - cut], [L, top + cut], [L + cut, top], [R - cut, top], [R, top + cut], [R, low - cut], [R - cut, low], [L + cut, low]];
   const E = P.map((p, i) => {
