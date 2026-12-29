@@ -107,7 +107,7 @@ window.SITE = {
       recap: 'Xem nhanh', prev: 'Dự án trước', next: 'Dự án sau', close: 'Đóng',
       seek: 'Tua phim', play: 'Phát phim', pause: 'Tạm dừng', watch: 'Xem đoạn phim {n}', count: '{n} video',
       role: 'Vai trò', tap: 'chạm thẻ để xem',
-      work: 'Kinh nghiệm', thanks: 'Cảm ơn bạn đã xem.',
+      work: 'Kinh nghiệm', thanks: 'Cảm ơn bạn đã xem',
       bar: 'Thanh tác vụ cho Windows 11, tôi tự làm.', barAlt: 'Obar, thanh tác vụ cho Windows 11',
     },
     en: {
@@ -118,7 +118,7 @@ window.SITE = {
       recap: 'Quick look', prev: 'Previous project', next: 'Next project', close: 'Close',
       seek: 'Seek', play: 'Play video', pause: 'Pause video', watch: 'Watch video {n}', count: '{n} videos',
       role: 'Role', tap: 'tap the card to watch',
-      work: 'Experience', thanks: 'Thanks for watching.',
+      work: 'Experience', thanks: 'Thanks for watching',
       bar: 'A taskbar for Windows 11, made by me.', barAlt: 'Obar, a taskbar for Windows 11',
     },
   },
