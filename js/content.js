@@ -76,26 +76,44 @@ window.SITE = {
     },
     {
       id: 'billboard', wide: true,
-      vi: { name: 'Billboard', big: 'Billboard', about: 'Video cho màn hình quảng cáo trên phố đi bộ Nguyễn Huệ, mỗi tháng một chủ đề.', role: 'Dựng animation từ storyboard có sẵn' },
-      en: { name: 'Billboard', big: 'Billboard', about: 'Videos for the billboard on Nguyen Hue Walking Street, with a new theme every month.', role: 'Animation from an existing storyboard' },
+      vi: { name: 'Billboard', big: 'Billboard', about: 'Video cho màn hình billboard ở nhiều địa điểm, mỗi tháng một chủ đề.', role: 'Dựng animation từ storyboard có sẵn' },
+      en: { name: 'Billboard', big: 'Billboard', about: 'Videos for billboards at several locations, with a new theme every month.', role: 'Animation from an existing storyboard' },
       preview: 'media/billboard-p.mp4',
       videos: [
-        { src: 'media/billboard-1.mp4', poster: 'media/billboard-1.webp' },
+        { src: 'media/billboard-1.mp4', crop: [10.6, 3.1, 8.7, 3.1], poster: 'media/billboard-1.webp' },
         { src: 'media/billboard-2.mp4', poster: 'media/billboard-2.webp' },
         { src: 'media/billboard-3.mp4', poster: 'media/billboard-3.webp' },
-        { src: 'media/billboard-4.mp4', poster: 'media/billboard-4.webp' },
+        { src: 'media/billboard-4.mp4', crop: [10.6, 3.1, 7.9, 3.1], poster: 'media/billboard-4.webp' },
       ],
     },
   ],
 
   // Dòng thời gian. Bỏ trống "to" nghĩa là đang làm.
   timeline: { from: 2023, to: 2027 }, // hai mép của trục thời gian
+  // việc làm theo từng nơi: does là các "track" sáng lên trong khoảng thời gian đó
+  skills: [
+    { id: 'edit', vi: 'Dựng phim', en: 'Editing' },
+    { id: 'shoot', vi: 'Quay phim', en: 'Shooting' },
+    { id: 'photo', vi: 'Chụp ảnh', en: 'Photography' },
+    { id: 'write', vi: 'Viết bài', en: 'Writing' },
+    { id: 'design', vi: 'Thiết kế', en: 'Design' },
+    { id: 'research', vi: 'Nghiên cứu', en: 'Research' },
+    { id: 'direct', vi: 'Định hướng', en: 'Direction' },
+  ],
   jobs: [
-    { from: '2023-05', to: '2024-05', vi: ['Editor', 'Đài Truyền hình Thành phố Hồ Chí Minh (HTV)'], en: ['Editor', 'Ho Chi Minh City Television (HTV)'] },
-    { from: '2024-06', to: '2024-08', vi: ['Multimedia Editor', 'Gihugroup'], en: ['Multimedia Editor', 'Gihugroup'] },
-    { from: '2024-09', to: '2025-10', vi: ['Video Editor', 'HVNET Group'], en: ['Video Editor', 'HVNET Group'] },
-    { from: '2025-12', to: '', vi: ['Contract Video Editor', 'Invita Head Spa, Las Vegas'], en: ['Contract Video Editor', 'Invita Head Spa, Las Vegas'] },
-    { from: '2026-01', to: '', vi: ['Media Executive', 'Dr.PONG Việt Nam'], en: ['Media Executive', 'Dr.PONG Vietnam'] },
+    { from: '2023-05', to: '2024-05', short: 'HTV', does: ['write', 'photo', 'shoot', 'edit'],
+      note: { vi: 'Nội dung cho trang tin và kênh YouTube của đài.', en: 'Content for the station’s news site and YouTube channel.' },
+      vi: ['Editor', 'Đài Truyền hình Thành phố Hồ Chí Minh (HTV)'], en: ['Editor', 'Ho Chi Minh City Television (HTV)'] },
+    { from: '2024-06', to: '2024-08', short: 'Gihu', does: ['design', 'shoot', 'edit'],
+      vi: ['Multimedia Editor', 'Gihugroup'], en: ['Multimedia Editor', 'Gihugroup'] },
+    { from: '2024-09', to: '2025-10', short: 'HVNET', does: ['shoot', 'edit'],
+      vi: ['Video Editor', 'HVNET Group'], en: ['Video Editor', 'HVNET Group'] },
+    { from: '2025-12', to: '', short: 'Invita', row: 1, does: ['edit'],
+      note: { vi: 'Chuỗi spa trị liệu tại Mỹ.', en: 'A chain of therapeutic spas in the US.' },
+      vi: ['Contract Video Editor', 'Invita Head Spa, Las Vegas'], en: ['Contract Video Editor', 'Invita Head Spa, Las Vegas'] },
+    { from: '2026-01', to: '', short: 'Dr.PONG', does: ['shoot', 'edit', 'photo', 'research', 'direct'],
+      note: { vi: 'Quyết định cách quay, địa điểm, cách dựng và công cụ sử dụng.', en: 'Decides how and where to shoot, how to edit and which tools to use.' },
+      vi: ['Media Executive', 'Dr.PONG Việt Nam'], en: ['Media Executive', 'Dr.PONG Vietnam'] },
   ],
 
   text: {

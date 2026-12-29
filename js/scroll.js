@@ -264,20 +264,50 @@ new IntersectionObserver(([e]) => {
   dockState();
 }, { threshold: [0, .09], rootMargin: '-1px' }).observe($('projects'));
 
-/* Kinh nghiệm: thanh tính theo tháng thật, việc chưa có tháng kết thúc thì kéo tới hiện tại */
+/* Kinh nghiệm: bàn dựng, thời gian tính theo tháng thật, việc chưa có tháng kết thúc thì kéo tới hiện tại */
 const Y0 = S.timeline.from, SPAN = (S.timeline.to - Y0) * 12;
 const month = (s) => { const [y, m] = s.split('-').map(Number); return (y - Y0) * 12 + m - 1; };
 const today = new Date(), NOW = Math.min(SPAN, (today.getFullYear() - Y0) * 12 + today.getMonth() + 1);
 const months = (j) => [month(j.from), j.to ? month(j.to) + 1 : NOW];
-const LOW = new Set([1, 3]); // việc nằm dưới trục để chữ không đè nhau
 for (let y = Y0; y < S.timeline.to; y++) { const t = make('span', '', String(y)); t.style.left = (y - Y0) * 12 / SPAN * 100 + '%'; $('axis').append(t); }
+/* Đầu phát đứng ở đâu thì clip ở đó sáng lên, khung xem ghi nơi làm (đoạn chồng nhau thì ghi cả hai) */
+let showing = '';
+const span = (el, j) => { const [f, t] = months(j); el.style.left = f / SPAN * 100 + '%'; el.style.width = (t - f) / SPAN * 100 + '%'; };
+const covers = (j, at1) => { const [f, t] = months(j); return at1 >= f && at1 <= t; };
 function lightUp() {
   const at1 = $('head').value / 1000 * SPAN;
-  [...$('jobs').children].forEach((li, n) => { const [f, t] = months(S.jobs[S.jobs.length - 1 - n]); li.classList.toggle('lit', at1 >= f && at1 <= t); });
+  $('tl').style.setProperty('--p', $('head').value / 1000);
+  document.querySelectorAll('.clip').forEach((c) => c.classList.toggle('lit', covers(S.jobs[c.dataset.job], at1)));
+  const here = S.jobs.filter((j) => covers(j, at1)).reverse();
+  const key = lang + here.map((j) => j.from).join();
+  if (!here.length || key === showing) return;
+  showing = key;
+  const say = (s) => s.split('-').reverse().join('/');
+  $('mon').replaceChildren(...here.map((j) => {
+    const d = make('div');
+    d.append(make('span', 'when', say(j.from) + ' – ' + (j.to ? say(j.to) : L('nay', 'now'))), make('h3', '', j[lang][0]), make('p', 'at', j[lang][1]));
+    if (j.note) d.append(make('p', 'note', j.note[lang]));
+    return d;
+  }));
 }
+function tracks() {
+  const clip = (j, text) => { const c = make('i', 'clip' + (j.to ? '' : ' cur'), text); c.dataset.job = S.jobs.indexOf(j); span(c, j); return c; };
+  const row = (cls, label, jobs, texts) => {
+    const r = make('div', 'row ' + cls), lane = make('div', 'lane');
+    lane.append(...jobs.map((j) => clip(j, texts && j.short)));
+    lane.setAttribute('role', 'img'); lane.setAttribute('aria-label', (label || L('Nơi làm', 'Workplaces')) + ': ' + jobs.map((j) => j.short).join(', '));
+    r.append(make('span', 'name', label), lane); return r;
+  };
+  $('tracks').replaceChildren(
+    ...[0, 1].map((n) => row('who', n ? '' : L('Nơi làm', 'Company'), S.jobs.filter((j) => (j.row || 0) === n), true)),
+    ...S.skills.map((k) => row('skill', k[lang], S.jobs.filter((j) => j.does.includes(k.id))))
+  );
+}
+// lời cảm ơn cao đúng phần màn hình còn lại dưới mục này
+new ResizeObserver(() => document.documentElement.style.setProperty('--wh', $('work').offsetHeight + 'px')).observe($('work'));
 let reel = 0;
+$('head').max = 1000; $('head').value = 1000;
 $('head').oninput = () => { cancelAnimationFrame(reel); lightUp(); };
-$('head').max = 1000;
 new IntersectionObserver(([e]) => {
   if (e.intersectionRatio < .5 || $('tl').classList.contains('on')) return;
   $('tl').classList.add('on');
@@ -307,25 +337,15 @@ function words() {
   document.documentElement.lang = lang; document.title = t.title; document.querySelector('meta[name=description]').content = t.description;
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll('[data-alt]').forEach((e) => { e.alt = t[e.dataset.alt]; });
-  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.querySelectorAll('.swap').forEach((b) => b.setAttribute('aria-label', L('Chuyển sang tiếng Anh', 'Switch to Vietnamese')));
   cards.forEach((c) => { c.tag.textContent = c.p[lang].big || c.p[lang].name; c.el.setAttribute('aria-label', c.p[lang].name); });
   drawn = -1; named = -1; if (stage.offsetHeight) paint();
   document.querySelectorAll('[data-call]').forEach((e) => { e.textContent = L('Gọi', 'Call'); });
   viewerWords();
   up.setAttribute('aria-label', L('Trang trước', 'Previous page')); down.setAttribute('aria-label', L('Trang sau', 'Next page'));
-  const say = (s) => s.split('-').reverse().join('/');
-  $('jobs').replaceChildren(...[...S.jobs].reverse().map((j, n) => {
-    const li = make('li', (j.to ? '' : 'cur ') + (LOW.has(S.jobs.length - 1 - n) ? 'under' : '')), w = make('div', 'words');
-    w.append(make('span', 'when', say(j.from) + ' – ' + (j.to ? say(j.to) : lang === 'vi' ? 'nay' : 'now')), make('b', '', j[lang][0]), make('span', 'at', j[lang][1]));
-    li.append(make('div', 'bar'), w);
-    const [f, t] = months(j);
-    li.style.setProperty('--a', f / SPAN * 100 + '%'); li.style.setProperty('--b', t / SPAN * 100 + '%');
-    li.style.setProperty('--n', t - f); li.style.setProperty('--o', S.jobs.length - 1 - n);
-    return li;
-  }));
-  $('head').setAttribute('aria-label', L('Kéo để xem theo thời gian', 'Drag through time')); lightUp();
+  $('head').setAttribute('aria-label', L('Kéo đầu phát để xem theo thời gian', 'Drag the playhead through time')); tracks(); showing = ''; lightUp();
 }
-document.querySelectorAll('[data-lang]').forEach((b) => { b.onclick = () => { lang = b.dataset.lang; words(); }; });
+document.querySelectorAll('.swap').forEach((b) => { b.onclick = () => { lang = lang === 'vi' ? 'en' : 'vi'; words(); }; });
 
 /* Trình xem: "quick" chiếu 3 giây đầu của từng dự án, "project" chiếu trọn các phim của một dự án */
 const pop = $('pop'), qv = $('q-video'), SHOT = 3, qsound = make('button');
@@ -349,7 +369,10 @@ function play() {
   const n = pos(), p = films[at].p, v = p.videos[mode === 'quick' ? 0 : take];
   spent = 0; done = false; pop.classList.toggle('wide', !!p.wide);
   if (capFor !== p) { capFor = p; pop.classList.remove('more'); } // sang dự án khác thì mô tả gọn lại
-  qv.loop = false; qv.poster = v.poster || p.videos[0].poster; qv.src = mode === 'quick' ? p.preview : v.src; qv.play().catch(() => {});
+  qv.loop = false; qv.poster = v.poster || p.videos[0].poster; qv.src = mode === 'quick' ? p.preview : v.src; still2.src = qv.poster;
+  // viền đen nằm sẵn trong vài phim billboard: cắt khi chiếu, không sửa tệp [trên, phải, dưới, trái]
+  const cut = mode === 'quick' ? (p.videos[0].crop) : v.crop;
+  qv.style.clipPath = cut ? `inset(${cut.map((n) => n + '%').join(' ')} round 10px)` : ''; qv.play().catch(() => {});
   ticks.forEach((t, i) => { t.style.transform = `scaleX(${i < n ? 1 : 0})`; });
   [...$('q-takes').children].forEach((b, i) => b.setAttribute('aria-current', i === take));
   viewerWords();
@@ -373,8 +396,18 @@ function setMode(m, n) {
   }));
   play();
 }
+/* Nền của trình xem: vẽ khung hình đang chiếu thật nhỏ rồi làm nhoè, màu nền đổi theo phim */
+const glow2 = $('q-glow').getContext('2d'), still2 = new Image();
+let glowAt = 0;
+function ambient(src, w, h, mix) {
+  if (!w || !h) return;
+  const cw = glow2.canvas.width, ch = glow2.canvas.height, k = Math.max(cw / w, ch / h);
+  glow2.globalAlpha = mix; glow2.drawImage(src, (cw - w * k) / 2, (ch - h * k) / 2, w * k, h * k);
+}
+still2.onload = () => ambient(still2, still2.naturalWidth, still2.naturalHeight, 1);
 function frame(now) {
   run = requestAnimationFrame(frame);
+  if (now - glowAt > 120 && qv.readyState > 1 && !qv.paused) { glowAt = now; ambient(qv, qv.videoWidth, qv.videoHeight, still.matches ? .08 : .3); }
   const dt = Math.min(.1, (now - stamp) / 1000); stamp = now;
   if (held || done) return;
   if (mode === 'project') { const r = qv.currentTime / qv.duration || 0; if (!seeking) { qseek.value = r * 1000; qseek.style.setProperty('--p', r * 100 + '%'); } ticks[take].style.transform = `scaleX(${qv.currentTime / qv.duration || 0})`; return; }
@@ -454,12 +487,12 @@ const film = $('film'), grain = $('grain'), breath = $('breath');
 })();
 let visible = true, last = 0;
 new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe($('title'));
-// Thanh liên hệ nhỏ chỉ hiện khi đã rời trang đầu và chưa tới trang cuối (hai trang đó ghi đầy đủ)
+// Thanh liên hệ nhỏ chỉ hiện khi đã rời trang đầu và chưa tới trang cuối (các trang đầu, kinh nghiệm, cuối ghi đầy đủ)
 const ends = new IntersectionObserver((list) => {
   list.forEach((e) => full[e.intersectionRatio > .5 ? 'add' : 'delete'](e.target));
   dockState();
 }, { threshold: [0, .5] });
-ends.observe($('title')); ends.observe($('end'));
+ends.observe($('title')); ends.observe($('work')); ends.observe($('end'));
 requestAnimationFrame(function tick(now) {
   requestAnimationFrame(tick);
   if (!visible || still.matches || now - last < 41) return;
