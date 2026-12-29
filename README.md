@@ -2,7 +2,7 @@
 
 Trang lưu các dự án năm 2026 của Lương Tiến Đạt, có tiếng Việt và tiếng Anh.
 
-**Xem trang:** https://datwork281.github.io/portfolio/
+**Xem trang:** https://datwork281.github.io/portfolio2026/
 
 ## Thêm hoặc đổi video
 
