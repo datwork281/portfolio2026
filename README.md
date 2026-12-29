@@ -29,7 +29,7 @@ ffmpeg -t 5 -i media/invita-1.mp4 -an -vf scale=540:-2 -c:v libx264 -preset slow
 |---|---|
 | `js/content.js` | Chữ, dự án, công việc |
 | `js/scroll.js` | Cách trang hoạt động |
-| `js/years.js` | Số 2026 trong 31 kiểu chữ |
+| `js/years.js` | Số 2026 trong 28 kiểu chữ |
 | `index.html` | Bố cục, màu và khung trang. CSS nằm ngay trong này để trang hiện nhanh |
 
 ## Phông chữ

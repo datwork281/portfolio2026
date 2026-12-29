@@ -64,7 +64,7 @@ watch.onclick = () => { const c = cards.find((x) => x.k === named); openViewer('
 dots.append(back1, ...marks, next1);
 foot.append(num, title, note, duty, watch, dots);
 const sky = make('div', 'sky'), space = make('picture'), wide = make('source'), far = make('img'), canvas = make('canvas');
-wide.media = '(min-width: 900px)'; wide.srcset = 'img/bg/sky-d.webp'; far.loading = 'lazy'; far.fetchPriority = 'low'; far.alt = ''; far.src = 'img/bg/sky-p.webp';
+wide.media = '(min-width: 900px), (orientation: landscape) and (max-height: 500px)'; wide.srcset = 'img/bg/sky-d.webp'; far.loading = 'lazy'; far.fetchPriority = 'low'; far.alt = ''; far.src = 'img/bg/sky-p.webp';
 space.append(wide, far); sky.append(space, canvas);
 stage.append(sky, glow, ...cards.map((c) => c.el), foot, sideBar());
 $('projects').append(stage, ...films.map(() => make('div', 'step')));
@@ -344,9 +344,11 @@ function viewerWords() {
   $('q-prev').setAttribute('aria-label', S.text[lang].prev); $('q-next').setAttribute('aria-label', S.text[lang].next);
   $('q-open').textContent = mode === 'project' ? L('Dự án tiếp theo', 'Next project') : done ? L('Xem lại', 'Replay') : L('Xem dự án', 'View project');
 }
+let capFor = null;
 function play() {
   const n = pos(), p = films[at].p, v = p.videos[mode === 'quick' ? 0 : take];
   spent = 0; done = false; pop.classList.toggle('wide', !!p.wide);
+  if (capFor !== p) { capFor = p; pop.classList.remove('more'); } // sang dự án khác thì mô tả gọn lại
   qv.loop = false; qv.poster = v.poster || p.videos[0].poster; qv.src = mode === 'quick' ? p.preview : v.src; qv.play().catch(() => {});
   ticks.forEach((t, i) => { t.style.transform = `scaleX(${i < n ? 1 : 0})`; });
   [...$('q-takes').children].forEach((b, i) => b.setAttribute('aria-current', i === take));
@@ -395,6 +397,7 @@ function openViewer(m, n, from) {
     pop.animate([{ clipPath: `inset(${px(from.top - r.top)} ${px(r.right - from.right)} ${px(r.bottom - from.bottom)} ${px(from.left - r.left)} round 14px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
   } stamp = performance.now(); cancelAnimationFrame(run); run = requestAnimationFrame(frame);
 }
+[$('q-sub'), $('q-role')].forEach((e) => { e.onclick = () => pop.classList.toggle('more'); }); // chạm mô tả để đọc hết
 $('quick').onclick = () => openViewer('quick', 0);
 pop.addEventListener('close', () => {
   cancelAnimationFrame(run); qv.pause(); qv.removeAttribute('src'); qv.load();
