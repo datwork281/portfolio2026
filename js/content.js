@@ -102,17 +102,14 @@ window.SITE = {
   ],
   jobs: [
     { from: '2023-05', to: '2024-05', short: 'HTV', does: ['write', 'photo', 'shoot', 'edit'],
-      note: { vi: 'Nội dung cho trang tin và kênh YouTube của đài.', en: 'Content for the station’s news site and YouTube channel.' },
       vi: ['Editor', 'Đài Truyền hình Thành phố Hồ Chí Minh (HTV)'], en: ['Editor', 'Ho Chi Minh City Television (HTV)'] },
     { from: '2024-06', to: '2024-08', short: 'Gihu', does: ['design', 'shoot', 'edit'],
       vi: ['Multimedia Editor', 'Gihugroup'], en: ['Multimedia Editor', 'Gihugroup'] },
     { from: '2024-09', to: '2025-10', short: 'HVNET', does: ['shoot', 'edit'],
       vi: ['Video Editor', 'HVNET Group'], en: ['Video Editor', 'HVNET Group'] },
     { from: '2025-12', to: '', short: 'Invita', row: 1, does: ['edit'],
-      note: { vi: 'Chuỗi spa trị liệu tại Mỹ.', en: 'A chain of therapeutic spas in the US.' },
-      vi: ['Contract Video Editor', 'Invita Head Spa, Las Vegas'], en: ['Contract Video Editor', 'Invita Head Spa, Las Vegas'] },
+      vi: ['Contract Video Editor', 'Invita Head Spa'], en: ['Contract Video Editor', 'Invita Head Spa'] },
     { from: '2026-01', to: '', short: 'Dr.PONG', does: ['shoot', 'edit', 'photo', 'research', 'direct'],
-      note: { vi: 'Quyết định cách quay, địa điểm, cách dựng và công cụ sử dụng.', en: 'Decides how and where to shoot, how to edit and which tools to use.' },
       vi: ['Media Executive', 'Dr.PONG Việt Nam'], en: ['Media Executive', 'Dr.PONG Vietnam'] },
   ],
 

@@ -286,7 +286,6 @@ function lightUp() {
   $('mon').replaceChildren(...here.map((j) => {
     const d = make('div');
     d.append(make('span', 'when', say(j.from) + ' – ' + (j.to ? say(j.to) : L('nay', 'now'))), make('h3', '', j[lang][0]), make('p', 'at', j[lang][1]));
-    if (j.note) d.append(make('p', 'note', j.note[lang]));
     return d;
   }));
 }
