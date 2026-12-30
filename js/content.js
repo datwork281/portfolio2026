@@ -1,15 +1,8 @@
 // Nội dung của trang. Muốn thêm, bớt hay đổi dự án thì chỉ cần sửa file này.
 // Hướng dẫn từng bước nằm trong README.md.
 window.SITE = {
-  contact: {
-    linkedin: 'https://www.linkedin.com/in/dat-luong-13501038b',
-    email: 'dat.work.fmb@gmail.com',
-    phone: '+84386162458',
-    phoneText: '(+84) 386 162 458',
-  },
-
   // Thứ tự ở đây là thứ tự trong vòng thẻ. Mỗi dự án nên tối đa 4 video (trang chịu được 6).
-  //   preview  đoạn 5 giây đầu của video 1, nhỏ và không tiếng: chạy trên thẻ và trong Xem nhanh
+  //   preview  đoạn 5 giây đầu của video 1, nhỏ và không tiếng: chạy trên thẻ
   //   videos   phim đầy đủ có tiếng, chỉ tải khi người xem mở dự án
   //   big      tên ngắn ghi trên thẻ
   //   wide     thẻ ngoài vòng nằm ngang (khi mở xem, trang tự nhận phim ngang hay dọc)
@@ -93,20 +86,20 @@ window.SITE = {
       title: 'Previously in 2026. Lương Tiến Đạt', description: 'Những dự án Lương Tiến Đạt đã làm trong năm 2026.',
       name: 'Lương Tiến Đạt', photoAlt: 'Lương Tiến Đạt cầm máy quay trước gương',
       job1: 'Media Executive', at1: 'Dr.PONG Vietnam', job2: 'Contract Video Editor', at2: 'Invita Head Spa',
-      made: 'Thực hiện cùng Claude', colors: 'Màu sắc được lấy cảm hứng từ 2001: A Space Odyssey',
-      recap: 'Xem nhanh', prev: 'Dự án trước', next: 'Dự án sau', close: 'Đóng',
+      made: 'Thực hiện cùng Claude', colors: 'Lấy cảm hứng từ 2001: A Space Odyssey',
+      prev: 'Dự án trước', next: 'Dự án sau', close: 'Đóng',
       seek: 'Tua phim', play: 'Phát phim', pause: 'Tạm dừng', watch: 'Xem đoạn phim {n}', count: '{n} video',
-      role: 'Vai trò', tap: 'chạm thẻ để xem',
+      role: 'Vai trò',
       thanks: 'Cảm ơn bạn đã xem',
     },
     en: {
       title: 'Previously in 2026. Dat Luong', description: 'The projects Dat Luong worked on in 2026.',
       name: 'Dat Luong', photoAlt: 'Dat Luong holding a camera in front of a mirror',
       job1: 'Media Executive', at1: 'Dr.PONG Vietnam', job2: 'Contract Video Editor', at2: 'Invita Head Spa',
-      made: 'Made with Claude', colors: 'Colors inspired by 2001: A Space Odyssey',
-      recap: 'Quick look', prev: 'Previous project', next: 'Next project', close: 'Close',
+      made: 'Made with Claude', colors: 'Inspired by 2001: A Space Odyssey',
+      prev: 'Previous project', next: 'Next project', close: 'Close',
       seek: 'Seek', play: 'Play video', pause: 'Pause video', watch: 'Watch video {n}', count: '{n} videos',
-      role: 'Role', tap: 'tap the card to watch',
+      role: 'Role',
       thanks: 'Thanks for watching',
     },
   },

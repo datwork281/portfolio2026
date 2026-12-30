@@ -44,6 +44,9 @@ const num = make('div', 'num'), title = make('h2'), note = make('p'), duty = mak
 const front = make('video');
 Object.assign(front, { muted: true, loop: true, playsInline: true, preload: 'none' });
 front.onerror = () => front.remove();
+// Chưa có khung hình thật thì giấu đi để ảnh bìa bên dưới lộ ra (Android vẽ biểu tượng play nền xám khi phim chưa tải xong)
+front.onemptied = () => front.classList.remove('on');
+front.ontimeupdate = () => { if (front.currentTime > .05) front.classList.add('on'); };
 const cards = Array.from({ length: COPIES }, (_, j) => {
   const p = films[j % N].p, el = make('button', 'card'), img = make('img'), tag = make('span');
   el.type = 'button'; el.style.setProperty('--c', COLORS[p.id] || '#F8F5F4');
@@ -52,7 +55,7 @@ const cards = Array.from({ length: COPIES }, (_, j) => {
   const card = { el, tag, p, j, k: j };
   el.onclick = () => {
     const i = card.k % N;
-    if (Math.abs(card.k - cur) < .35) openViewer('project', i, el.getBoundingClientRect()); else go(i);
+    if (Math.abs(card.k - cur) < .35) openViewer(i, el.getBoundingClientRect()); else go(i);
   };
   return card;
 });
@@ -61,13 +64,13 @@ const back1 = make('button', 'step-btn'), next1 = make('button', 'step-btn'), wa
 back1.type = next1.type = watch.type = 'button'; back1.innerHTML = I.prev; next1.innerHTML = I.next;
 watch.innerHTML = I.play; watch.append(watchText);
 back1.onclick = () => go(named - 1); next1.onclick = () => go(named + 1);
-watch.onclick = () => { const c = cards.find((x) => x.k === named); openViewer('project', named, c && c.el.getBoundingClientRect()); };
+watch.onclick = () => { const c = cards.find((x) => x.k === named); openViewer(named, c && c.el.getBoundingClientRect()); };
 dots.append(back1, ...marks, next1);
 foot.append(num, title, note, duty, watch, dots);
 const sky = make('div', 'sky'), space = make('picture'), wide = make('source'), far = make('img'), canvas = make('canvas');
 wide.media = '(min-width: 900px), (orientation: landscape) and (max-height: 500px)'; wide.srcset = 'img/bg/sky-d.webp'; far.loading = 'lazy'; far.fetchPriority = 'low'; far.alt = ''; far.src = 'img/bg/sky-p.webp';
 space.append(wide, far); sky.append(space, canvas);
-const chapter = make('div', 'chapter'), chapterNo = make('span'), chapterName = make('b'); chapter.setAttribute('aria-hidden', 'true'); chapter.append(chapterNo, chapterName);
+const chapter = make('div', 'chapter'), chapterNo = make('span'), chapterName = make('b'); chapter.setAttribute('aria-hidden', 'true'); chapter.hidden = true; chapter.append(chapterNo, chapterName);
 stage.append(sky, glow, ...cards.map((c) => c.el), foot, sideBar(), chapter);
 /* Title card: mỗi lần sang dự án khác, tên hiện to chừng một giây như thẻ chia chương */
 function announce(i) {
@@ -76,8 +79,9 @@ function announce(i) {
   chapter.style.setProperty('--c', COLORS[p.id] || '#F8F5F4');
   chapterNo.textContent = L('Chương', 'Chapter') + ' ' + (i + 1); chapterName.textContent = p[lang].big || p[lang].name;
   chapter.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-  chapter.animate([{ opacity: 0, visibility: 'visible' }, { opacity: 1, offset: .14 }, { opacity: 1, offset: .72 }, { opacity: 0, visibility: 'visible' }], { duration: 1150, easing: 'ease-out' });
-  chapterName.animate([{ scale: 1.08 }, { scale: 1 }], { duration: 1150, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  chapter.hidden = false;
+  chapter.animate([{ opacity: 0 }, { opacity: 1, offset: .14 }, { opacity: 1, offset: .72 }, { opacity: 0 }], { duration: 1150, easing: 'ease-out' }).onfinish = () => { chapter.hidden = true; };
+  chapterName.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 1150, easing: 'cubic-bezier(.2,.7,.2,1)' });
 }
 $('projects').append(stage, ...films.map(() => make('div', 'step')));
 /* Khung hình đứng yên khi cuộn, nên chỉ cần đặt lại vị trí cuộn rồi để các thẻ tự bay tới */
@@ -86,6 +90,7 @@ const go = (i) => {
   scrollTo({ top: Math.round($('projects').offsetTop + i * stage.offsetHeight), behavior: 'instant' });
 };
 let sun = [0, 0];
+let arrived = false; // khung dự án đã chiếm màn hình chưa
 let cur = 0, drawn = -1, named = -1, size = [0, 0], loop = 0, before = 0, drag = null;
 const target = () => (drag !== null ? drag : Math.max(0, Math.min(N - 1, -$('projects').getBoundingClientRect().top / (stage.offsetHeight || 1))));
 
@@ -127,7 +132,7 @@ function label(i) {
   named = i;
   const p = films[i].p;
   foot.style.setProperty('--c', COLORS[p.id] || '#F8F5F4');
-  num.replaceChildren(`${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`, make('span', '', S.text[lang].count.replace('{n}', p.videos.length).replace(/^1 videos$/, '1 video')), make('span', 'tap', S.text[lang].tap));
+  num.replaceChildren(`${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`, make('span', '', S.text[lang].count.replace('{n}', p.videos.length).replace(/^1 videos$/, '1 video')));
   title.textContent = nameOf(p); describe(p, note, duty);
   watchText.textContent = L('Xem dự án', 'View project'); back1.disabled = i === 0; next1.disabled = i === N - 1;
   back1.setAttribute('aria-label', S.text[lang].prev); next1.setAttribute('aria-label', S.text[lang].next);
@@ -166,7 +171,7 @@ function paint() {
     c.tag.style.display = z > 2 ? 'none' : '';
   });
   const i = Math.round(cur);
-  if (i !== named) { const moved1 = named >= 0; label(i); if (moved1 && staged) announce(i); }
+  if (i !== named) { const moved1 = named >= 0; label(i); if (moved1 && arrived) announce(i); }
   // thẻ bay ngang qua cột chữ trên máy tính nên chữ mờ đi trong lúc xoay
   const clear = tall ? 1 : Math.max(0, 1 - Math.abs(cur - i) * 5);
   [num, title, note, duty].forEach((e) => { e.style.opacity = clear.toFixed(2); });
@@ -208,6 +213,7 @@ function warp(dt, speed, now) {
 const door = make('canvas'), gl = door.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
 sky.append(door);
 let uni = null, shown = true;
+const coarse = matchMedia('(pointer: coarse)');
 if (gl) {
   const add = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh); };
   const prog = gl.createProgram();
@@ -246,7 +252,7 @@ if (gl) {
 function stargate(g, t) {
   if (!g) { if (shown) { door.style.visibility = 'hidden'; shown = false; } return; }
   if (!shown) { door.style.visibility = ''; shown = true; }
-  const [W, H] = size, k = Math.min(1, 1100 / Math.max(W, H)), w = Math.round(W * k), hh = Math.round(H * k);
+  const [W, H] = size, k = Math.min(1, (coarse.matches ? 560 : 1100) / Math.max(W, H)), w = Math.round(W * k), hh = Math.round(H * k);
   if (door.width !== w || door.height !== hh) { door.width = w; door.height = hh; gl.viewport(0, 0, w, hh); }
   const c = COLORS[films[Math.max(0, named)].p.id] || '#FFFFFF';
   gl.uniform2f(uni.res, w, hh); gl.uniform2f(uni.sun, sun[0] * k, hh - sun[1] * k); gl.uniform1f(uni.t, t % 100); gl.uniform1f(uni.g, g);
@@ -257,13 +263,16 @@ function stargate(g, t) {
 function playFront() {
   const i = Math.round(cur), card = cards.find((c) => c.k === i);
   if (!card || Math.abs(cur - i) > .04 || pop.open) { if (!front.paused) front.pause(); return; }
-  if (front.parentElement !== card.el) { front.src = card.p.preview; card.el.insertBefore(front, card.tag); }
+  if (front.parentElement !== card.el) { front.classList.remove('on'); front.src = card.p.preview; card.el.insertBefore(front, card.tag); }
   if (front.paused) front.play().catch(() => {});
 }
 function fly(now) {
   loop = requestAnimationFrame(fly);
   const dt = Math.min(.05, (now - before) / 1000); before = now;
-  const t = target(), was = cur;
+  const t = target(), was = cur, box1 = $('projects').getBoundingClientRect();
+  const here = box1.top < innerHeight * .15 && box1.bottom > innerHeight * .85;
+  if (here && !arrived) announce(Math.round(t));
+  arrived = here;
   cur = still.matches || Math.abs(t - cur) < .002 ? t : cur + (t - cur) * (1 - Math.exp(-dt * 6));
   if (cur !== drawn || size[0] !== stage.clientWidth || size[1] !== stage.clientHeight) paint();
   warp(dt, still.matches ? 0 : Math.abs(cur - was) / Math.max(dt, .004), now);
@@ -272,7 +281,7 @@ function fly(now) {
 new IntersectionObserver(([e]) => {
   cancelAnimationFrame(loop); loop = 0;
   staged = e.intersectionRatio > .09; // mục này cao sáu màn hình
-  if (e.isIntersecting) { before = performance.now(); loop = requestAnimationFrame(fly); } else front.pause();
+  if (e.isIntersecting) { before = performance.now(); loop = requestAnimationFrame(fly); } else { front.pause(); arrived = false; }
   dockState();
 }, { threshold: [0, .09], rootMargin: '-1px' }).observe($('projects'));
 
@@ -292,35 +301,21 @@ addEventListener('scroll', arrows, { passive: true }); addEventListener('resize'
 /* Trang cuối chờ đến khi được kéo tới mới diễn, một lần */
 if (!still.matches) {
   $('end').classList.add('wait');
-  const seen = new IntersectionObserver(([e]) => { if (e.intersectionRatio >= .4) { $('end').classList.remove('wait'); seen.disconnect(); rollCredits(); } }, { threshold: [0, .4] });
+  const seen = new IntersectionObserver(([e]) => { if (e.intersectionRatio >= .4) { $('end').classList.remove('wait'); seen.disconnect(); } }, { threshold: [0, .4] });
   seen.observe($('end'));
 }
 
-/* End credits: chữ chạy một lần khi tới trang cuối rồi dừng ở lời cảm ơn. Nội dung lấy từ content.js nên thêm dự án là tự có. */
-const credits = make('div', 'credits'), crawl = make('div'), skip = make('button', 'skip');
-skip.type = 'button'; credits.append(crawl); credits.hidden = skip.hidden = true; $('end').append(credits, skip);
-function creditWords() {
-  const t = S.text[lang], line = (cls, ...kids) => { const d = make('div', cls); d.append(...kids); return d; };
-  crawl.replaceChildren(
-    line('head', make('span', '', 'Previously in 2026'), make('b', '', t.name)),
-    line('', make('p', '', t.job1 + ', ' + t.at1), make('p', '', t.job2 + ', ' + t.at2)),
-    ...films.map(({ p }) => line('', make('b', '', p[lang].name), make('span', '', p[lang].role))),
-    line('', make('span', '', t.made), make('span', '', t.colors)),
-  );
-  skip.textContent = L('Bỏ qua', 'Skip');
+/* Trang cuối: credit như cuối phim, tên dự án bên trái, mỗi nhiệm vụ một dòng bên phải. Lấy từ content.js nên thêm dự án là tự có */
+function endNotes() {
+  const t = S.text[lang], list1 = make('dl'), made = make('div', 'made');
+  films.forEach(({ p }) => {
+    const row = make('div'), tasks = make('dd');
+    tasks.append(...p[lang].role.split(', ').filter(Boolean).map((r) => make('span', '', r[0].toUpperCase() + r.slice(1))));
+    row.append(make('dt', '', nameOf(p)), tasks); list1.append(row);
+  });
+  made.append(make('span', '', t.made), make('span', '', t.colors));
+  $('notes').replaceChildren(list1, made);
 }
-let rolling = null;
-function rollCredits() {
-  const end = $('end'), reach = end.querySelector('.reach');
-  credits.style.bottom = end.clientHeight - reach.offsetTop + 8 + 'px'; // liên hệ đứng yên bên dưới chữ chạy
-  credits.hidden = skip.hidden = false; end.classList.add('rolling');
-  const from = credits.clientHeight, to = -crawl.offsetHeight;
-  rolling = crawl.animate([{ translate: `0 ${from * .75}px` }, { translate: `0 ${to}px` }], { duration: (from * .75 - to) / 90 * 1000, easing: 'linear', fill: 'forwards' });
-  rolling.onfinish = endCredits;
-}
-function endCredits() { if (!rolling) return; rolling.cancel(); rolling = null; credits.hidden = skip.hidden = true; $('end').classList.remove('rolling'); }
-skip.onclick = endCredits;
-addEventListener('resize', () => { if (rolling && Math.abs(credits.clientWidth - innerWidth) > 2) endCredits(); });
 
 /* Hai ngôn ngữ: mỗi bản thuần một thứ tiếng */
 function words() {
@@ -332,17 +327,16 @@ function words() {
   cards.forEach((c) => { c.tag.textContent = c.p[lang].big || c.p[lang].name; c.el.setAttribute('aria-label', c.p[lang].name); });
   drawn = -1; named = -1; if (stage.offsetHeight) paint();
   document.querySelectorAll('[data-call]').forEach((e) => { e.textContent = L('Gọi', 'Call'); });
-  viewerWords(); creditWords();
+  viewerWords(); endNotes();
   up.setAttribute('aria-label', L('Trang trước', 'Previous page')); down.setAttribute('aria-label', L('Trang sau', 'Next page'));
 }
 document.querySelectorAll('.swap').forEach((b) => { b.onclick = () => { lang = lang === 'vi' ? 'en' : 'vi'; words(); }; });
 
-/* Trình xem: "quick" chiếu 3 giây đầu của từng dự án, "project" chiếu trọn các phim của một dự án */
-const pop = $('pop'), qv = $('q-video'), SHOT = 3, qsound = make('button');
+/* Trình xem: chiếu trọn các phim của một dự án */
+const pop = $('pop'), qv = $('q-video'), qsound = make('button');
 $('q-side').replaceWith(Object.assign(sideBar(qsound), { id: 'q-side' }));
-let mode = 'quick', at = 0, take = 0, ticks = [], spent = 0, stamp = 0, run = 0, held = false, done = false;
-const list = () => (mode === 'quick' ? films.map((f) => f.p) : films[at].p.videos);
-const pos = () => (mode === 'quick' ? at : take);
+let at = 0, take = 0, ticks = [], run = 0;
+const list = () => films[at].p.videos;
 function viewerWords() {
   if (!qsound.firstChild) return;
   const p = films[at].p;
@@ -352,7 +346,7 @@ function viewerWords() {
   $('q-play').setAttribute('aria-label', S.text[lang].play + ' / ' + S.text[lang].pause);
   $('q-seek').setAttribute('aria-label', S.text[lang].seek);
   $('q-prev').setAttribute('aria-label', S.text[lang].prev); $('q-next').setAttribute('aria-label', S.text[lang].next);
-  $('q-open').textContent = mode === 'project' ? L('Dự án tiếp theo', 'Next project') : done ? L('Xem lại', 'Replay') : L('Xem dự án', 'View project');
+  $('q-open').textContent = L('Dự án tiếp theo', 'Next project');
 }
 let capFor = null;
 /* Tên lớn sau màn: từng chữ trồi lên khi sang dự án khác */
@@ -391,32 +385,31 @@ let dozing = 0;
 function wake() { pop.classList.remove('idle'); clearTimeout(dozing); dozing = setTimeout(() => { if (!qv.paused) pop.classList.add('idle'); }, 2800); }
 ['pointermove', 'pointerdown', 'keydown'].forEach((t) => pop.addEventListener(t, wake));
 function play() {
-  const n = pos(), p = films[at].p, v = p.videos[mode === 'quick' ? 0 : take];
-  spent = 0; done = false; pop.classList.toggle('wide', !!p.wide); // đoán trước, ảnh bìa và phim tải xong sẽ chỉnh đúng
+  const p = films[at].p, v = p.videos[take];
+  pop.classList.toggle('wide', !!p.wide); // đoán trước, ảnh bìa và phim tải xong sẽ chỉnh đúng
   if (capFor !== p) { capFor = p; pop.classList.remove('more'); } // sang dự án khác thì mô tả gọn lại
-  qv.loop = false; qv.poster = v.poster || p.videos[0].poster; qv.src = mode === 'quick' ? p.preview : v.src; still2.src = qv.poster;
+  qv.poster = v.poster; qv.src = v.src; still2.src = v.poster;
   // viền đen nằm sẵn trong vài phim billboard: cắt khi chiếu, không sửa tệp [trên, phải, dưới, trái]
-  const cut = mode === 'quick' ? (p.videos[0].crop) : v.crop;
-  qv.style.clipPath = cut ? `inset(${cut.map((n) => n + '%').join(' ')} round 10px)` : ''; qv.play().catch(() => {});
-  ticks.forEach((t, i) => { t.style.transform = `scaleX(${i < n ? 1 : 0})`; });
+  qv.style.clipPath = v.crop ? `inset(${v.crop.map((n) => n + '%').join(' ')} round 10px)` : ''; qv.play().catch(() => {});
+  ticks.forEach((t, i) => { t.style.transform = `scaleX(${i < take ? 1 : 0})`; });
   [...$('q-takes').children].forEach((b, i) => b.setAttribute('aria-current', i === take));
   viewerWords();
 }
+const nextProject = (step = 1) => openProject((at + step + N) % N);
 function show(n) {
-  if (mode === 'project' && (n < 0 || n >= list().length)) return slide(n < 0 ? -1 : 1, () => setMode('project', (at + (n < 0 ? N - 1 : 1)) % N)); // hết phim thì sang dự án kế
-  n = Math.max(0, Math.min(list().length - 1, n));
-  if (n === pos()) return play();
-  slide(n > pos() ? 1 : -1, () => { if (mode === 'quick') at = n; else take = n; play(); });
+  if (n < 0 || n >= list().length) return slide(n < 0 ? -1 : 1, () => nextProject(n < 0 ? -1 : 1)); // hết phim thì sang dự án kế
+  if (n === take) return play();
+  slide(n > take ? 1 : -1, () => { take = n; play(); });
 }
-function setMode(m, n) {
-  mode = m; at = n; take = 0; pop.classList.toggle('full', m === 'project'); $('ticks').textContent = '';
-  ticks = list().map((_, i) => {
+function openProject(n) {
+  at = n; take = 0; $('ticks').textContent = '';
+  const vs = list();
+  ticks = vs.map((_, i) => {
     const b = make('button'), span = make('span'), bar = make('i'); b.type = 'button'; b.setAttribute('aria-label', String(i + 1));
     span.append(bar); b.append(span); b.onclick = () => show(i); $('ticks').append(b); return bar;
   });
-  const vs = films[at].p.videos;
   $('q-takes').style.setProperty('--n', vs.length);
-  $('q-takes').replaceChildren(...(m === 'project' && vs.length > 1 ? vs : []).map((v, i) => {
+  $('q-takes').replaceChildren(...(vs.length > 1 ? vs : []).map((v, i) => {
     const b = make('button'), im = make('img'); b.type = 'button'; im.src = v.poster; im.alt = '';
     b.setAttribute('aria-label', S.text[lang].watch.replace('{n}', i + 1)); b.onclick = () => show(i); b.append(im); return b;
   }));
@@ -439,37 +432,34 @@ function ambient(src, w, h, mix) {
   glow2.globalAlpha = mix; glow2.drawImage(src, (cw - w * k) / 2, (ch - h * k) / 2, w * k, h * k);
 }
 still2.onload = () => { shape(still2.naturalWidth, still2.naturalHeight); ambient(still2, still2.naturalWidth, still2.naturalHeight, .5); }; // đổi màu từ từ
+let codeAt = 0;
 const code = make('div', 'timecode'); code.setAttribute('aria-hidden', 'true'); $('q-col').append(code);
 // giờ:phút:giây:khung hình, tính theo 25 khung/giây
 const tc = (s) => { const f = Math.floor((s || 0) * 25); return [f / 90000, f / 1500 % 60, f / 25 % 60, f % 25].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':'); };
 function frame(now) {
   run = requestAnimationFrame(frame);
   if (now - glowAt > 120 && qv.readyState > 1 && !qv.paused) { glowAt = now; ambient(qv, qv.videoWidth, qv.videoHeight, still.matches ? .08 : .3); }
-  const dt = Math.min(.1, (now - stamp) / 1000); stamp = now;
-  if (mode === 'project') { const text = tc(qv.currentTime) + ' / ' + tc(qv.duration); if (code.textContent !== text) code.textContent = text; }
-  if (held || done) return;
-  if (mode === 'project') { const r = qv.currentTime / qv.duration || 0; const now1 = $('q-takes').children[take]; if (now1) now1.style.setProperty('--p', r.toFixed(3)); if (!seeking) { qseek.value = r * 1000; qseek.style.setProperty('--p', r * 100 + '%'); } ticks[take].style.transform = `scaleX(${qv.currentTime / qv.duration || 0})`; return; }
-  if (qv.paused && qv.currentTime > 0) return; // người xem đang tạm dừng
-  spent += qv.paused || qv.readyState < 3 ? dt * .35 : dt; // phim không chạy được thì vẫn qua sau vài giây
-  ticks[at].style.transform = `scaleX(${Math.min(1, spent / SHOT)})`;
-  if (spent < SHOT) return;
-  if (at < films.length - 1) show(at + 1); else { done = true; qv.pause(); viewerWords(); }
+  const r = qv.currentTime / qv.duration || 0;
+  if (now - codeAt > 100) { codeAt = now; const text = tc(qv.currentTime) + ' / ' + tc(qv.duration); if (code.textContent !== text) code.textContent = text; }
+  const thumb = $('q-takes').children[take]; if (thumb) thumb.style.setProperty('--p', r.toFixed(3));
+  if (!seeking) { qseek.value = r * 1000; qseek.style.setProperty('--p', r * 100 + '%'); }
+  if (ticks[take]) ticks[take].style.transform = `scaleX(${r})`;
 }
-qv.onended = () => { if (mode === 'project') { if (take < list().length - 1) show(take + 1); else qv.play(); } };
+qv.onended = () => { if (take < list().length - 1) show(take + 1); else qv.play(); };
 qv.onplay = () => $('q-col').classList.remove('paused');
 qv.onpause = () => $('q-col').classList.add('paused');
-function openViewer(m, n, from) {
-  front.pause(); qv.muted = m === 'quick';
+function openViewer(n, from) {
+  front.pause(); qv.muted = false;
   pop.classList.toggle('grow', !!from);
-  pop.showModal(); setMode(m, n); fitBig(); wake();
+  pop.showModal(); openProject(n); fitBig(); wake();
   // mở ra từ đúng chỗ tấm thẻ vừa chạm
   if (from && !still.matches) {
     const r = pop.getBoundingClientRect(), px = (v) => Math.max(0, v).toFixed(0) + 'px';
     pop.animate([{ clipPath: `inset(${px(from.top - r.top)} ${px(r.right - from.right)} ${px(r.bottom - from.bottom)} ${px(from.left - r.left)} round 14px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  } stamp = performance.now(); cancelAnimationFrame(run); run = requestAnimationFrame(frame);
+  }
+  cancelAnimationFrame(run); run = requestAnimationFrame(frame);
 }
 [$('q-sub'), $('q-role')].forEach((e) => { e.onclick = () => pop.classList.toggle('more'); }); // chạm mô tả để đọc hết
-$('quick').onclick = () => openViewer('quick', 0);
 pop.addEventListener('close', () => {
   cancelAnimationFrame(run); qv.pause(); qv.removeAttribute('src'); qv.load();
   if (staged) go(at); // vòng xoáy đứng đúng dự án vừa xem
@@ -483,14 +473,10 @@ $('q-play').addEventListener('pointerdown', (e) => { swipe = { x: e.clientX, y: 
 $('q-play').addEventListener('pointerup', (e) => {
   if (!swipe) return;
   const dx = e.clientX - swipe.x;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - swipe.y) * 1.4) { swipe.done = true; show(pos() + (dx < 0 ? 1 : -1)); }
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - swipe.y) * 1.4) { swipe.done = true; show(take + (dx < 0 ? 1 : -1)); }
 });
 $('q-play').onclick = () => { if (swipe && swipe.done) { swipe = null; return; } if (qv.paused) qv.play().catch(() => {}); else qv.pause(); };
-$('q-open').onclick = () => {
-  if (mode === 'project') return slide(1, () => setMode('project', (at + 1) % films.length));
-  if (done) return show(0);
-  qv.muted = false; setMode('project', at);
-};
+$('q-open').onclick = () => slide(1, () => nextProject());
 const qseek = $('q-seek'); let seeking = false, wasOn = false;
 qseek.oninput = () => {
   if (!seeking) { seeking = true; wasOn = !qv.paused; qv.pause(); }
@@ -499,9 +485,9 @@ qseek.oninput = () => {
 };
 qseek.onchange = () => { seeking = false; if (wasOn) qv.play().catch(() => {}); };
 $('q-prev').innerHTML = I.prev; $('q-next').innerHTML = I.next;
-$('q-prev').onclick = () => show(pos() - 1);
-$('q-next').onclick = () => show(pos() + 1);
-addEventListener('keydown', (e) => { if (pop.open && e.target !== $('q-seek') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) show(pos() + (e.key === 'ArrowRight' ? 1 : -1)); });
+$('q-prev').onclick = () => show(take - 1);
+$('q-next').onclick = () => show(take + 1);
+addEventListener('keydown', (e) => { if (pop.open && e.target !== $('q-seek') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) show(take + (e.key === 'ArrowRight' ? 1 : -1)); });
 
 words();
 
