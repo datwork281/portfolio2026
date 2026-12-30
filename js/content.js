@@ -8,11 +8,11 @@ window.SITE = {
     phoneText: '(+84) 386 162 458',
   },
 
-  // Thứ tự ở đây là thứ tự trong vòng thẻ. Mỗi dự án tối đa 4 video.
+  // Thứ tự ở đây là thứ tự trong vòng thẻ. Mỗi dự án nên tối đa 4 video (trang chịu được 6).
   //   preview  đoạn 5 giây đầu của video 1, nhỏ và không tiếng: chạy trên thẻ và trong Xem nhanh
   //   videos   phim đầy đủ có tiếng, chỉ tải khi người xem mở dự án
   //   big      tên ngắn ghi trên thẻ
-  //   wide     dự án phim ngang
+  //   wide     thẻ ngoài vòng nằm ngang (khi mở xem, trang tự nhận phim ngang hay dọc)
   //   about (dự án là gì), role (bạn làm gì): để trống thì trang tự ẩn dòng đó
   projects: [
     {
@@ -88,31 +88,6 @@ window.SITE = {
     },
   ],
 
-  // Dòng thời gian. Bỏ trống "to" nghĩa là đang làm.
-  timeline: { from: 2023, to: 2027 }, // hai mép của trục thời gian
-  // việc làm theo từng nơi: does là các "track" sáng lên trong khoảng thời gian đó
-  skills: [
-    { id: 'edit', vi: 'Dựng phim', en: 'Editing' },
-    { id: 'shoot', vi: 'Quay phim', en: 'Shooting' },
-    { id: 'photo', vi: 'Chụp ảnh', en: 'Photography' },
-    { id: 'write', vi: 'Viết bài', en: 'Writing' },
-    { id: 'design', vi: 'Thiết kế', en: 'Design' },
-    { id: 'research', vi: 'Nghiên cứu', en: 'Research' },
-    { id: 'direct', vi: 'Định hướng', en: 'Direction' },
-  ],
-  jobs: [
-    { from: '2023-05', to: '2024-05', short: 'HTV', does: ['write', 'photo', 'shoot', 'edit'],
-      vi: ['Editor', 'Đài Truyền hình Thành phố Hồ Chí Minh (HTV)'], en: ['Editor', 'Ho Chi Minh City Television (HTV)'] },
-    { from: '2024-06', to: '2024-08', short: 'Gihu', does: ['design', 'shoot', 'edit'],
-      vi: ['Multimedia Editor', 'Gihugroup'], en: ['Multimedia Editor', 'Gihugroup'] },
-    { from: '2024-09', to: '2025-10', short: 'HVNET', does: ['shoot', 'edit'],
-      vi: ['Video Editor', 'HVNET Group'], en: ['Video Editor', 'HVNET Group'] },
-    { from: '2025-12', to: '', short: 'Invita', row: 1, does: ['edit'],
-      vi: ['Contract Video Editor', 'Invita Head Spa'], en: ['Contract Video Editor', 'Invita Head Spa'] },
-    { from: '2026-01', to: '', short: 'Dr.PONG', does: ['shoot', 'edit', 'photo', 'research', 'direct'],
-      vi: ['Media Executive', 'Dr.PONG Việt Nam'], en: ['Media Executive', 'Dr.PONG Vietnam'] },
-  ],
-
   text: {
     vi: {
       title: 'Previously in 2026. Lương Tiến Đạt', description: 'Những dự án Lương Tiến Đạt đã làm trong năm 2026.',
@@ -122,8 +97,7 @@ window.SITE = {
       recap: 'Xem nhanh', prev: 'Dự án trước', next: 'Dự án sau', close: 'Đóng',
       seek: 'Tua phim', play: 'Phát phim', pause: 'Tạm dừng', watch: 'Xem đoạn phim {n}', count: '{n} video',
       role: 'Vai trò', tap: 'chạm thẻ để xem',
-      work: 'Kinh nghiệm', thanks: 'Cảm ơn bạn đã xem',
-      bar: 'Thanh tác vụ cho Windows 11, tôi tự làm.', barAlt: 'Obar, thanh tác vụ cho Windows 11',
+      thanks: 'Cảm ơn bạn đã xem',
     },
     en: {
       title: 'Previously in 2026. Dat Luong', description: 'The projects Dat Luong worked on in 2026.',
@@ -133,8 +107,7 @@ window.SITE = {
       recap: 'Quick look', prev: 'Previous project', next: 'Next project', close: 'Close',
       seek: 'Seek', play: 'Play video', pause: 'Pause video', watch: 'Watch video {n}', count: '{n} videos',
       role: 'Role', tap: 'tap the card to watch',
-      work: 'Experience', thanks: 'Thanks for watching',
-      bar: 'A taskbar for Windows 11, made by me.', barAlt: 'Obar, a taskbar for Windows 11',
+      thanks: 'Thanks for watching',
     },
   },
 };

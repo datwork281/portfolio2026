@@ -10,7 +10,9 @@ Mọi nội dung nằm trong `js/content.js`. Không cần cài gì.
 
 1. Mỗi video cần hai file trong `media/`: `<id>-<số>.mp4` (phim) và `<id>-<số>.webp` (ảnh bìa). Tên không dấu, không khoảng trắng.
 2. Mỗi dự án có thêm `<id>-p.mp4`: 5 giây đầu của video 1, nhỏ và không tiếng. Nó chạy trên thẻ và trong Xem nhanh.
-3. Thêm dòng vào `videos` của dự án trong `js/content.js`. Tối đa 4 video.
+3. Thêm dòng vào `videos` của dự án trong `js/content.js`, ví dụ `{ src: 'media/invita-4.mp4', poster: 'media/invita-4.webp' },`. Nên tối đa 4 video, trang chịu được 6.
+
+Phim ngang hay dọc đều được, trình xem tự nhận theo ảnh bìa và phim. Nhớ để ảnh bìa đúng tỉ lệ phim. Video đứng đầu dự án quyết định thẻ ngoài vòng: dự án có cả hai loại thì để phim dọc đứng đầu.
 
 GitHub không nhận file trên 100 MB, cả trang nên dưới 1 GB.
 
@@ -27,9 +29,9 @@ ffmpeg -t 5 -i media/invita-1.mp4 -an -vf scale=540:-2 -c:v libx264 -preset slow
 
 | File | Việc |
 |---|---|
-| `js/content.js` | Chữ, dự án, công việc |
+| `js/content.js` | Chữ, dự án (đoạn chữ chạy cuối trang cũng lấy từ đây) |
 | `js/scroll.js` | Cách trang hoạt động |
-| `js/years.js` | Số 2026 trong 28 kiểu chữ |
+| `js/years.js` | Số 2026 trong 27 kiểu chữ |
 | `index.html` | Bố cục, màu và khung trang. CSS nằm ngay trong này để trang hiện nhanh |
 
 ## Phông chữ
