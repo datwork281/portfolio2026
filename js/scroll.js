@@ -8,7 +8,7 @@ const make = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 const svg = (d, fill) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${d}</svg>`;
 const I = {
   play: svg('<path d="M7 4l13 8-13 8z"/>', true), off: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>'),
-  on: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19.500 6.500a8 8 0 010 11"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), prev: svg('<path d="M15 5l-7 7 7 7"/>'), next: svg('<path d="M9 5l7 7-7 7"/>'), close: svg('<path d="M5 5l14 14M19 5L5 19"/>'),
+  on: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19.500 6.500a8 8 0 010 11"/>'), prev: svg('<path d="M15 5l-7 7 7 7"/>'), next: svg('<path d="M9 5l7 7-7 7"/>'), close: svg('<path d="M5 5l14 14M19 5L5 19"/>'),
 };
 const L = (vi, en) => (lang === 'vi' ? vi : en);
 const contacts = [...$('dock').children];
@@ -31,8 +31,8 @@ function soundIcon(btn, muted) {
 }
 /* Vòng xoáy: các thẻ xoay vòng quanh một nguồn sáng, mỗi dự án hai thẻ. Một lần cuộn bằng một dự án. */
 const COLORS = { official: '#D71C23', 'vuong-binh': '#FFB81C', hiwon: '#2E9BFF', 'pop-up-store': '#E9D9C3', invita: '#FF6A1A', billboard: '#9B5CFF' };
+const colorOf = (p) => COLORS[p.id] || '#F8F5F4';
 const films = S.projects.map((p) => ({ p })), N = films.length, COPIES = 2 * N;
-// Tên chỉ xuống dòng ngay trước chữ "x": "Dr.PONG & Beautilab" luôn nằm trọn trên một hàng
 // Tên dạng "A x B" chỉ xuống dòng ở chữ x, tên thường thì xuống dòng tự nhiên
 const nameOf = (p) => { const parts = p[lang].name.split(' x '); return parts.length < 2 ? parts[0] : parts.map((part) => part.replace(/ /g, '\u00a0')).join(' x\u00a0'); };
 function describe(p, about, role) {
@@ -49,7 +49,7 @@ front.onemptied = () => front.classList.remove('on');
 front.ontimeupdate = () => { if (front.currentTime > .05) front.classList.add('on'); };
 const cards = Array.from({ length: COPIES }, (_, j) => {
   const p = films[j % N].p, el = make('button', 'card'), img = make('img'), tag = make('span');
-  el.type = 'button'; el.style.setProperty('--c', COLORS[p.id] || '#F8F5F4');
+  el.type = 'button'; el.style.setProperty('--c', colorOf(p));
   // thẻ lặp lại thì lấy ảnh của video khác
   img.draggable = false; img.src = p.videos[j < N ? 0 : 1 % p.videos.length].poster; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.fetchPriority = 'low'; el.append(img, tag);
   const card = { el, tag, p, j, k: j };
@@ -76,7 +76,7 @@ stage.append(sky, glow, ...cards.map((c) => c.el), foot, sideBar(), chapter);
 function announce(i) {
   if (still.matches || pop.open) return;
   const p = films[i].p;
-  chapter.style.setProperty('--c', COLORS[p.id] || '#F8F5F4');
+  chapter.style.setProperty('--c', colorOf(p));
   chapterNo.textContent = L('Chương', 'Chapter') + ' ' + (i + 1); chapterName.textContent = p[lang].big || p[lang].name;
   chapter.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   chapter.hidden = false;
@@ -131,7 +131,7 @@ addEventListener('keydown', (e) => { if (staged && !pop.open && (e.key === 'Arro
 function label(i) {
   named = i;
   const p = films[i].p;
-  foot.style.setProperty('--c', COLORS[p.id] || '#F8F5F4');
+  foot.style.setProperty('--c', colorOf(p));
   num.replaceChildren(`${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`, make('span', '', S.text[lang].count.replace('{n}', p.videos.length).replace(/^1 videos$/, '1 video')));
   title.textContent = nameOf(p); describe(p, note, duty);
   watchText.textContent = L('Xem dự án', 'View project'); back1.disabled = i === 0; next1.disabled = i === N - 1;
@@ -254,7 +254,7 @@ function stargate(g, t) {
   if (!shown) { door.style.visibility = ''; shown = true; }
   const [W, H] = size, k = Math.min(1, (coarse.matches ? 560 : 1100) / Math.max(W, H)), w = Math.round(W * k), hh = Math.round(H * k);
   if (door.width !== w || door.height !== hh) { door.width = w; door.height = hh; gl.viewport(0, 0, w, hh); }
-  const c = COLORS[films[Math.max(0, named)].p.id] || '#FFFFFF';
+  const c = colorOf(films[Math.max(0, named)].p);
   gl.uniform2f(uni.res, w, hh); gl.uniform2f(uni.sun, sun[0] * k, hh - sun[1] * k); gl.uniform1f(uni.t, t % 100); gl.uniform1f(uni.g, g);
   gl.uniform3f(uni.own, ...[1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -338,10 +338,9 @@ $('q-side').replaceWith(Object.assign(sideBar(qsound), { id: 'q-side' }));
 let at = 0, take = 0, ticks = [], run = 0;
 const list = () => films[at].p.videos;
 function viewerWords() {
-  if (!qsound.firstChild) return;
   const p = films[at].p;
   $('q-title').textContent = nameOf(p); bigName(p[lang].big || p[lang].name); describe(p, $('q-sub'), $('q-role')); $('q-avatar').src = p.videos[0].poster;
-  soundIcon(qsound, qv.muted); $('q-close').innerHTML = I.close; $('q-play').innerHTML = I.play;
+  soundIcon(qsound, qv.muted);
   $('q-close').setAttribute('aria-label', S.text[lang].close);
   $('q-play').setAttribute('aria-label', S.text[lang].play + ' / ' + S.text[lang].pause);
   $('q-seek').setAttribute('aria-label', S.text[lang].seek);
@@ -484,10 +483,10 @@ qseek.oninput = () => {
   qseek.style.setProperty('--p', qseek.value / 10 + '%');
 };
 qseek.onchange = () => { seeking = false; if (wasOn) qv.play().catch(() => {}); };
-$('q-prev').innerHTML = I.prev; $('q-next').innerHTML = I.next;
+$('q-prev').innerHTML = I.prev; $('q-next').innerHTML = I.next; $('q-close').innerHTML = I.close; $('q-play').innerHTML = I.play;
 $('q-prev').onclick = () => show(take - 1);
 $('q-next').onclick = () => show(take + 1);
-addEventListener('keydown', (e) => { if (pop.open && e.target !== $('q-seek') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) show(take + (e.key === 'ArrowRight' ? 1 : -1)); });
+addEventListener('keydown', (e) => { if (pop.open && e.target !== qseek && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) show(take + (e.key === 'ArrowRight' ? 1 : -1)); });
 
 words();
 
@@ -509,17 +508,16 @@ const film = $('film'), grain = $('grain'), breath = $('breath');
   for (let i = 0; i < px.data.length; i += 4) { const v = Math.random(); px.data.fill(v > .5 ? 255 : 0, i, i + 3); px.data[i + 3] = Math.abs(v - .5) * 2 * Math.random() * 255; }
   g.putImageData(px, 0, 0); grain.style.backgroundImage = `url(${c.toDataURL()})`;
 })();
-let visible = true, last = 0;
-new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe($('title'));
 // Thanh liên hệ nhỏ chỉ hiện khi đã rời trang đầu và chưa tới trang cuối (trang đầu và cuối ghi đầy đủ)
 const ends = new IntersectionObserver((list) => {
   list.forEach((e) => full[e.intersectionRatio > .5 ? 'add' : 'delete'](e.target));
   dockState();
 }, { threshold: [0, .5] });
 ends.observe($('title')); ends.observe($('end'));
-requestAnimationFrame(function tick(now) {
-  requestAnimationFrame(tick);
-  if (!visible || still.matches || now - last < 41) return;
+let last = 0, rolling = 0;
+function tick(now) {
+  rolling = requestAnimationFrame(tick);
+  if (still.matches || now - last < 41) return;
   last = now;
   const t = now / 1000;
   grain.style.transform = `translate3d(${Math.random() * 160 - 80 | 0}px, ${Math.random() * 160 - 80 | 0}px, 0)`;
@@ -527,7 +525,8 @@ requestAnimationFrame(function tick(now) {
   breath.style.opacity = (.022 + .014 * Math.sin(t * 2.1) + .008 * Math.sin(t * 5.3 + 1) + .006 * Math.random()).toFixed(3);
   film.style.transform = `translate3d(${(.45 * Math.sin(t * 7.3) + .2 * (Math.random() - .5)).toFixed(2)}px, ${(.6 * Math.sin(t * 5.1 + 2) + .25 * (Math.random() - .5)).toFixed(2)}px, 0) scale(${(1.002 + .0022 * Math.sin(t * 1.3)).toFixed(4)})`;
   if (window.YEARS && now - faceAt > (now < quickUntil || box.matches(':hover') ? 250 : 600)) { faceAt = now; face = (face + 1) % window.YEARS.length; draw(); }
-});
+}
+new IntersectionObserver(([e]) => { cancelAnimationFrame(rolling); if (e.isIntersecting) rolling = requestAnimationFrame(tick); }).observe($('title'));
 
 /* Con lăn chuột: một nấc là qua đúng một mục. Đà trôi của bàn di chuột không làm nhảy thêm. */
 const stops = [...document.querySelectorAll('.screen, .step')];

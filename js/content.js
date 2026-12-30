@@ -65,6 +65,7 @@ window.SITE = {
         { src: 'media/invita-1.mp4', poster: 'media/invita-1.webp' },
         { src: 'media/invita-2.mp4', poster: 'media/invita-2.webp' },
         { src: 'media/invita-3.mp4', poster: 'media/invita-3.webp' },
+        { src: 'media/invita-4.mp4', poster: 'media/invita-4.webp' },
       ],
     },
     {
